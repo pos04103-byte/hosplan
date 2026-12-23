@@ -99,12 +99,12 @@ fieldset{border:0;padding:0;margin:0}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 
 /* 실제 프로그램 */
-.real{padding:clamp(80px,11vw,160px) var(--pad);background:linear-gradient(var(--ink),#3a2470 38%,#a5487f 72%,#ff8350);overflow:hidden}
+.real{padding:clamp(80px,11vw,160px) var(--pad);background:linear-gradient(var(--ink),#3a2470 45%,#8f3d78);overflow:hidden}
 .shot{margin:clamp(40px,6vw,80px) auto 0;max-width:1000px;perspective:1400px}
 .shot img,.shot video{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 50px 120px #12062999,0 0 0 1px #ffffff40;transform:rotateX(calc(var(--k,0)*38deg)) scale(calc(1 - var(--k,0)*.14));transform-origin:50% 100%}
 figcaption{font-size:15px;margin-top:20px;text-align:center}
-.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:clamp(44px,6vw,80px);color:#1c0a1f}
-.flow .en{font-size:clamp(22px,2.3vw,32px);margin-bottom:10px}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px;margin-top:clamp(44px,6vw,80px);color:#fff}
+.flow .en{font-size:clamp(22px,2vw,28px);margin-bottom:10px}
 .flow h3{font-size:19px;font-weight:800;line-height:1.4}.flow p{font-size:16px;line-height:1.6;margin-top:4px}
 
 /* 모듈 */
@@ -127,6 +127,7 @@ footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 3
 footer a{display:inline-block;padding:10px 0;font-weight:700}
 footer .note{margin-top:14px;font-weight:400}
 [hidden]{display:none!important}
+@media(max-width:1100px){.flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:820px){
  .title{bottom:122px;gap:14px}.title h1{font-size:14.2vw}
  .build{bottom:16px}.steps button{font-size:15px}.steps button .en{font-size:11px;letter-spacing:-.04em}
@@ -135,7 +136,7 @@ footer .note{margin-top:14px;font-weight:400}
  .rail dl{display:grid;gap:4px;justify-content:start;font-size:16px}.rail dl div{display:grid;grid-template-columns:4.2em minmax(0,1fr)}
  .pick{bottom:16px;gap:4px}.pick button{font-size:15px;padding:0}
  .make .wrap,.who .wrap,.floors>div{grid-template-columns:minmax(0,1fr)}.make .wrap{grid-template-rows:none}
- .flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 20px;color:#fff}.real{background:linear-gradient(var(--ink),#3a2470 45%,#8f3d78)}
+ .flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 20px;color:#fff}.flow li:last-child{grid-column:1/-1}.real{background:linear-gradient(var(--ink),#3a2470 45%,#8f3d78)}
  .shot{margin-inline:-6px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -178,6 +179,7 @@ footer .note{margin-top:14px;font-weight:400}
  <figure class="shot" id="shot" hidden></figure>
  <ol class="flow">
   <li><span class="en">Input</span><h3>부서와 조건을 고릅니다</h3><p>병상 수, 수술실 수, 복도 폭, 장비 크기처럼 부서마다 다른 조건을 받습니다.</p></li>
+  <li><span class="en">Zone</span><h3>병원을 조닝합니다</h3><p>평면을 그리기 전에 부서가 놓일 자리를 먼저 나눕니다.</p></li>
   <li><span class="en">Assemble</span><h3>사례에서 실을 찾아 조립합니다</h3><p>병원 사례를 분석해 정리한 실 크기, 가구, 출입 관계를 씁니다.</p></li>
   <li><span class="en">Check</span><h3>겹침과 동선을 검사합니다</h3><p>가구 간섭, 문 여닫힘, 침대 이송과 시야를 부서 특성에 맞게 살핍니다.</p></li>
   <li><span class="en">Draw</span><h3>도면과 검토표를 엽니다</h3><p>DWG 도면이 나오고, 확인할 곳이 검토표에 표시됩니다.</p></li>
