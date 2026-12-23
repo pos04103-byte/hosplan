@@ -125,6 +125,9 @@ footer{position:relative;padding:clamp(180px,28vw,380px) var(--pad) 40px;backgro
 footer .en{letter-spacing:-.025em;font-size:min(13.4vw,150px)}
 footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 32px;margin-top:22px;font-weight:600}
 footer a{display:inline-block;padding:10px 0;font-weight:700}
+footer .me{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 32px;margin-top:18px;font-size:clamp(18px,1.6vw,22px)}
+footer .me[hidden]{display:none}
+footer .me .en{display:inline;font-size:.9em;letter-spacing:0}
 footer .note{margin-top:14px;font-weight:400}
 [hidden]{display:none!important}
 @media(max-width:1100px){.flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -197,10 +200,11 @@ footer .note{margin-top:14px;font-weight:400}
 
 <section class="works" id="works" hidden><div class="wrap"><div class="head"><h2 class="en">More works</h2><p>다른 작업</p></div><div class="list" id="list"></div></div></section>
 </main>
-<footer><div class="wrap"><span class="en" id="fname">HOSPLAN</span><div class="row"><span id="frole">하스플랜, 의료시설계획 프로그램</span><span id="flinks"></span></div>
+<footer><div class="wrap"><span class="en" id="fname">HOSPLAN</span><div class="row"><span id="frole">하스플랜, 의료시설계획 프로그램</span></div>
+<div class="me" id="me" hidden><span>만든 사람 <b id="mname"></b> <span class="en" id="mnameEn"></span></span><span id="flinks"></span></div>
 <p class="note">첫 화면의 병원과 도시, 부서 모형과 장비는 컨셉 이미지입니다. 실제 건물이나 프로그램의 결과물이 아닙니다.</p></div></footer>
 
-<script src="config.js?v=ded3a639"></script>
+<script src="config.js?v=d07ee094"></script>
 <script>{
 const $=i=>document.getElementById(i),S=window.SITE||{},still=matchMedia('(prefers-reduced-motion:reduce)'),lim=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 /* ---- 부서 넘기기 ---- */
@@ -311,7 +315,8 @@ const shot=$('shot');if(!still.matches){let r;const tilt=()=>{const b=shot.getBo
 
 /* ---- config.js 내용 ---- */
 const el=(t,p)=>Object.assign(document.createElement(t),p);
-if(S.name)$('fname').textContent=S.name;if(S.role)$('frole').textContent=S.role;
+$('me').hidden=!(S.name||S.email||S.link);$('mname').textContent=S.name||'';$('mnameEn').textContent=S.nameEn||'';
+if(S.role)$('mnameEn').after(', '+S.role);
 if(S.email)$('flinks').append(el('a',{href:'mailto:'+S.email,textContent:S.email}),' ');
 if(S.link)$('flinks').append(el('a',{href:S.link,textContent:'포트폴리오 보기'}));
 // 프로그램 화면은 새 디자인이 나오면 config.js에 적는다. 비어 있으면 이 자리는 보이지 않는다
