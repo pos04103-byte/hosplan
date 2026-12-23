@@ -42,10 +42,12 @@ button,input{font:inherit;color:inherit}a{color:inherit}
 .steps button .en{font-size:15px;font-weight:700;letter-spacing:-.02em;line-height:1.35}
 .steps button[aria-current=true]{opacity:1}
 
-.replay{position:absolute;z-index:3;top:max(20px,env(safe-area-inset-top));right:var(--pad);display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 22px 6px 7px;border:1px solid #ffffff59;border-radius:30px;background:#0d113080;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;font-weight:700;font-size:16px;line-height:1.2;text-align:left}
-.replay i{width:38px;height:38px;border-radius:50%;background:var(--lamp);display:grid;place-content:center}
-.replay i::before{content:"";margin-left:3px;border:solid transparent;border-width:8px 0 8px 13px;border-left-color:var(--ink)}
-.replay:hover{background:#0d1130cc}
+.replay{position:absolute;z-index:3;top:max(20px,env(safe-area-inset-top));right:var(--pad);width:56px;height:56px;padding:0;border:1px solid #ffffff80;border-radius:50%;background:#0d113066;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;display:grid;place-content:center}
+.replay i{margin-left:4px;border:solid transparent;border-width:10px 0 10px 16px;border-left-color:#fff}
+.replay:hover{background:var(--lamp)}.replay:hover i{border-left-color:var(--ink)}
+.looks{position:absolute;z-index:3;top:max(84px,calc(env(safe-area-inset-top) + 64px));right:var(--pad);display:grid;gap:8px}
+.looks button{min-height:46px;padding:0 20px;border:1px solid #ffffff59;border-radius:23px;background:#0d113080;cursor:pointer;font-weight:700;font-size:15px}
+.looks button[aria-pressed=true]{background:var(--lamp);color:var(--ink)}
 
 /* 부서 넘기기 */
 .dept{position:relative;height:100svh;min-height:660px;max-height:1050px;overflow:hidden;background:var(--deep)}
@@ -146,7 +148,7 @@ footer .note{margin-top:14px;font-weight:400}
  <canvas id="stage" aria-hidden="true"></canvas>
  <picture><source media="(max-aspect-ratio:85/100)" srcset="images/hero_port.webp"><img src="images/hero_land.webp" alt="해 질 녘 도시 속에 완성된 가상의 병원 컨셉 이미지"></picture>
  <div class="title"><h1 class="en"><span>HOSPITAL</span> <span>PROGRAM</span></h1><p>조건을 넣으면 병원 부서 평면을 조립하는<br>AutoCAD 프로그램</p></div>
- <button class="replay" id="replay" aria-label="병원 조립을 처음부터 다시 재생"><i></i>다시 조립</button>
+ <button class="replay" id="replay" aria-label="병원 조립을 처음부터 다시 재생"><i></i></button>
  <div class="build"><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="병원 조립 단계"><div class="steps" id="steps"></div></div>
 </section>
 
@@ -161,7 +163,7 @@ footer .note{margin-top:14px;font-weight:400}
  <div class="head"><h2 class="en">Build a ward</h2><p>병상 수와 복도 폭을 바꿔 병동을 직접 조립해 보세요. 병상이 늘면 간호 스테이션도 함께 길어집니다.</p></div>
  <div class="ctl">
   <label for="beds"><span>필요한 병상</span><output id="bedsOut"></output></label>
-  <input id="beds" type="range" min="20" max="60" step="4" value="40">
+  <input id="beds" type="range" min="36" max="60" step="4" value="40">
   <label for="single"><span>1인실</span><output id="singleOut"></output></label>
   <input id="single" type="range" min="0" max="8" step="2" value="4">
   <fieldset><legend>복도 폭(mm)</legend><div class="seg" id="seg"></div></fieldset>
@@ -197,7 +199,7 @@ footer .note{margin-top:14px;font-weight:400}
 <footer><div class="wrap"><span class="en" id="fname">HOSPITAL PROGRAM</span><div class="row"><span id="frole">의료시설계획 프로그램</span><span id="flinks"></span></div>
 <p class="note">첫 화면의 병원과 도시, 부서 모형과 장비는 컨셉 이미지입니다. 실제 건물이나 프로그램의 결과물이 아닙니다.</p></div></footer>
 
-<script src="config.js"></script>
+<script src="config.js?v=ded3a639"></script>
 <script>{
 const $=i=>document.getElementById(i),S=window.SITE||{},still=matchMedia('(prefers-reduced-motion:reduce)'),lim=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 /* ---- 부서 넘기기 ---- */
@@ -257,20 +259,32 @@ const build=play=>{
   rooms.push({x:dx+.55,top});o+=G(s)};
  mods.forEach((b,i)=>{const top=i%2===0,x=Math.floor(i/2)*M;if(b===4)room(x,M,top,4);else{room(x,M/2,top,1);room(x+M/2,M/2,top,1)}});
  if(mods.length%2)o+=G(R(W-M,H-RD,M,RD,fill('#ffb48f'))+T(W-M/2,H-RD/2,['휴게실']));
- // 가운데: 한쪽 끝은 청결, 반대쪽 끝은 오염. 간호 스테이션은 병상 수만큼 길어진다
- const ns=beds*.24,gap=W<24?1.2:2.4,side=(W-ns)/2-gap,e1=Math.min(side*.55,8),e2=side-e1,ink=`stroke="${INK}"`,hy=ND/2;
- const lab=(x,y,t,c,z)=>T(x,y,t,z,`;fill:${INK};paint-order:stroke;stroke:${c};stroke-width:.55px;stroke-linejoin:round`);
- const core=(x,flip)=>{const a='#8f9be8',b='#a9b4f0';let st=R(x,c2,e1,hy,fill(a)),ev=R(x,c2+hy,e1,hy,fill(b));
-  for(let i=1;i<e1/.42-1;i++)st+=L(x+i*.42,c2+.2,x+i*.42,c2+hy-.2,`${ink} stroke-width=".05" opacity=".55"`);st+=L(x+.4,c2+hy/2,x+e1-.4,c2+hy/2,`${ink} stroke-width=".1"`);
-  const n=Math.max(1,Math.floor((e1-.4)/2.1)),m=(e1-n*2.1)/2;for(let i=0;i<n;i++){const ax=x+m+i*2.1+.1,ay=c2+hy+(tall?.7:1.2);ev+=R(ax,ay,1.9,1.9,`fill="#dfe4ff" ${ink} stroke-width=".09"`)+L(ax,ay,ax+1.9,ay+1.9,`${ink} stroke-width=".05"`)+L(ax,ay+1.9,ax+1.9,ay,`${ink} stroke-width=".05"`)}
-  o+=G(st+lab(x+e1/2,c2+hy/2,['계단'],a,1))+G(ev+lab(x+e1/2,c2+hy+(tall?hy/2:.68),['승강기'],b,tall?.95:.85))};
- core(0);o+=G(R(e1,c2,e2,ND,fill('#8fe0d0'))+T(e1+e2/2,c2+hy,['청결','물품'],1.02,`;fill:${INK}`));
- {const x=W/2-ns/2,n=Math.max(3,Math.round(beds/6));let g=R(x,c2+.5,ns,ND-1,`rx=".7" fill="#fff" ${ink} stroke-width="${WALL}"`)+R(x+.85,c2+1.35,ns-1.7,ND-2.7,'rx=".3" fill="#ffe7bd" stroke="#7a4a12" stroke-width=".08"');
+ // 가운데: 계단 | 마주보는 승강기와 홀 | 청결 승강기·전실 + 청결/물품 | 간호 스테이션 | 오염 + 오염 승강기·전실 | 계단
+ const ink=`stroke="${INK}"`,hy=ND/2,ST=2.8,EV=2.2,HL=2.8,AN=2.6,gap=W<36?1.2:W<45?2:2.4,rest=W-ST*2-EV*2-HL-AN*2-gap*2,
+  sh=rest>26?2.6:0,free=rest-sh*2,ns=free*.5+(beds-36)*.04,clean=(free-ns)*.52,dirty=free-ns-clean,dark=`;fill:${INK}`;
+ const lab=(x,y,t,c,z)=>T(x,y,t,z,`${dark};paint-order:stroke;stroke:${c};stroke-width:.55px;stroke-linejoin:round`);
+ const open=(x1,y1,x2,y2,c)=>L(x1,y1,x2,y2,`stroke="${c}" stroke-width="${WALL+.03}"`);
+ const car=(x,y,w,h,c)=>R(x,y,w,h,`fill="${c}" ${ink} stroke-width=".09"`)+L(x,y,x+w,y+h,`${ink} stroke-width=".05"`)+L(x,y+h,x+w,y,`${ink} stroke-width=".05"`);
+ const stair=x=>{const c='#8f9be8';let g=R(x,c2,ST,ND,fill(c));for(let y=c2+1.5;y<c3-1.2;y+=.4)g+=L(x+.25,y,x+ST-.25,y,`${ink} stroke-width=".05" opacity=".6"`);
+  o+=G(g+L(x+ST/2,c2+1.3,x+ST/2,c3-1.3,`${ink} stroke-width=".12"`)+open(x+.5,c3,x+1.6,c3,c)+lab(x+ST/2,c2+hy,['계단'],c,1))};
+ const shaft=x=>{if(sh)o+=G(R(x,c2,sh,ND,fill('#6f7bcf'))+T(x+sh/2,c2+hy,['설비'],.95,dark))};
+ // 전용 승강기와 전실. 전실은 복도와 옆 실로 열린다
+ const service=(x,c,tint,side)=>{const e=ND*.46;o+=G(R(x,c2,AN,e,fill('#a9b4f0'))+(tall?car(x+1.15,c2+.45,AN-1.45,e-.9,tint)+T(x+.66,c2+e/2,['승강기'],.8,dark):car(x+.35,c2+1.15,AN-.7,e-1.4,tint)+T(x+AN/2,c2+.68,['승강기'],.76,dark)))+
+  G(R(x,c2+e,AN,ND-e,fill(c))+open(x+.7,c2+e,x+AN-.7,c2+e,'#fff')+open(x+.6,c3,x+AN-.6,c3,c)+open(side,c2+e+1,side,c2+e+2.3,c)+T(x+AN/2,c2+e+(ND-e)/2,['전실'],.95,dark))};
+ let x=0;stair(x);x+=ST;shaft(x);x+=sh;
+ {const n=3,m=ND/n;for(const[bx,door]of[[x,x+EV],[x+EV+HL,x+EV+HL]]){let g=R(bx,c2,EV,ND,fill('#a9b4f0'));for(let i=0;i<n;i++){const y=c2+i*m;g+=car(bx+.3,y+.3,EV-.6,m-.6,'#dfe4ff')+open(door,y+.55,door,y+m-.55,'#fff')}o+=G(g)}
+  o+=G(T(x+EV+HL/2,c2+hy,tall?['승강기홀']:['승강기','홀'],tall?1.05:.85,';fill:#fff'));x+=EV*2+HL}
+ const tC='#8fe0d0',tD='#f2a48c';
+ service(x,'#c9f2e9','#eafff9',x+AN);x+=AN;
+ o+=G(R(x,c2,clean,ND,fill(tC))+open(x,c2+ND*.46+1,x,c2+ND*.46+2.3,'#c9f2e9')+open(x+clean/2-.6,c2,x+clean/2+.6,c2,tC)+T(x+clean/2,c2+hy,['청결','물품'],1.02,dark));x+=clean+gap;
+ const nx=x+ns/2;
+ {const n=Math.max(3,Math.min(Math.round(beds/6),Math.floor((ns-2.2)/.95)));let g=R(x,c2+.5,ns,ND-1,`rx=".7" fill="#fff" ${ink} stroke-width="${WALL}"`)+R(x+.85,c2+1.35,ns-1.7,ND-2.7,'rx=".3" fill="#ffe7bd" stroke="#7a4a12" stroke-width=".08"');
   for(let i=0;i<n;i++)for(const y of[c2+.93,c3-.93]){const p=P(x+1.1+(ns-2.2)*(i+.5)/n,y);g+=`<circle cx="${f(p[0])}" cy="${f(p[1])}" r=".32" fill="#ff9d6b"/>`}
-  o+=G(g+T(W/2,c2+hy,ns<7||tall?['간호','스테이션']:['간호 스테이션'],ns<7?.8:tall?.95:1.02,`;fill:${INK}`))}
- o+=G(R(W-e1-e2,c2,e2,ND,fill('#f2a48c'))+T(W-e1-e2/2,c2+hy,['오염'],1.02,`;fill:${INK}`));core(W-e1);
- const far=rooms.map(r=>({...r,d:Math.abs(r.x-W/2)+cor})).sort((a,b)=>b.d-a.d)[0],cy=far.top?c1+cor/2:c3+cor/2,ey=far.top?c1:H-RD;
- const pts=[[W/2,far.top?c2+.5:c3-.5],[W/2,cy],[far.x,cy],[far.x,ey]].map(p=>P(...p).map(f).join(' ')),e=P(far.x,ey);
+  o+=G(g+T(nx,c2+hy,ns<9.5||tall?['간호','스테이션']:['간호 스테이션'],.95,dark));x+=ns+gap}
+ o+=G(R(x,c2,dirty,ND,fill(tD))+open(x+dirty/2-.6,c3,x+dirty/2+.6,c3,tD)+T(x+dirty/2,c2+hy,['오염'],1.02,dark));x+=dirty;
+ service(x,'#fbd3c6','#fff0ea',x);x+=AN;shaft(x);x+=sh;stair(x);
+ const far=rooms.map(r=>({...r,d:Math.abs(r.x-nx)+cor})).sort((a,b)=>b.d-a.d)[0],cy=far.top?c1+cor/2:c3+cor/2,ey=far.top?c1:H-RD;
+ const pts=[[nx,far.top?c2+.5:c3-.5],[nx,cy],[far.x,cy],[far.x,ey]].map(p=>P(...p).map(f).join(' ')),e=P(far.x,ey);
  // 기둥은 병실 안쪽 모서리에만 둔다. 복도 쪽 면은 벽과 나란하다
  const CS=.72,cw=WALL/2,cols=Array.from({length:north+1},(_,i)=>[-cw,RD+cw-CS,H-RD-cw,H+cw-CS].map(y=>R(lim(i*M-CS/2,-cw,W+cw-CS),y,CS,CS,`class="f" style="--d:${(i*.03).toFixed(2)}s" fill="${INK}"`)).join('')).join('');
  const floor=R(-cw,-cw,W+WALL,H+WALL,`fill="#3a47a0" ${ink} stroke-width="${WALL}"`);
@@ -326,10 +340,14 @@ btn.forEach((b,i)=>b.onclick=()=>{u=Math.max(0,i/5-.001);goal=i===4?1:(i+1)/5-.0
 $('replay').onclick=()=>{u=0;goal=1;speed=1/13;rest=0;hero.classList.remove('done');label();wake()};
 const finish=()=>{u=goal=1;label();hero.classList.add('done')};
 if(still){finish();$('replay').hidden=true}
-try{const{createScene}=await import('./scene.js');sc=createScene($('stage'),{small:innerWidth<821});sc.resize();
+try{const{createScene}=await import('./scene.js?v=c3ccb6c9');sc=createScene($('stage'),{small:innerWidth<821,look:window.SITE?.look||'a'});sc.resize();
  new ResizeObserver(()=>{sc.resize();rest=0;wake()}).observe(hero);
  new IntersectionObserver(e=>{seen=e[0].isIntersecting;wake()}).observe(hero);wake();
 }catch(e){console.warn(e);finish();$('replay').hidden=true}
+// 조립 방식 비교 버튼: config.js에 preview가 켜져 있을 때만 나온다
+if(sc&&window.SITE?.preview&&!still){const box=document.createElement('div');box.className='looks';box.innerHTML='<button data-l="a">A 곧게 끼우기</button><button data-l="b">B 층층이 쌓기</button>';hero.append(box);
+ const on=l=>[...box.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));on(window.SITE.look||'a');
+ box.onclick=e=>{const l=e.target.dataset.l;if(l){sc.setLook(l);on(l);$('replay').click()}}}
 label();window.__hero={set:v=>{u=goal=v;rest=0;label();wake()}};
 </script>
 </body></html>

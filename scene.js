@@ -5,12 +5,11 @@ import { RoomEnvironment } from './lib/RoomEnvironment.js';
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, k) => a + (b - a) * k;
 const smooth = (a, b, v) => { const k = clamp((v - a) / (b - a)); return k * k * (3 - 2 * k) };
-const back = k => { const c = 1.1, x = k - 1; return 1 + (c + 1) * x * x * x + c * x * x };
 let seed = 7;
 const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (seed / 2147483647) * (b - a) };
 const pick = a => a[Math.floor(rnd(0, a.length))];
 
-export function createScene(canvas, { small = false } = {}) {
+export function createScene(canvas, { small = false, look = 'a' } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 2 : 1.75));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -35,7 +34,7 @@ export function createScene(canvas, { small = false } = {}) {
         vec2 pu=vPh.xy/vPh.w*.5+.5;float pin=step(0.,vPh.w)*step(0.,pu.x)*step(pu.x,1.)*step(0.,pu.y)*step(pu.y,1.);
         float pk=phW*pin*smoothstep(-.05,.02,vFace)*mix(1.,.6,smoothstep(0.,16.,vSet));
         gl_FragColor.rgb=mix(gl_FragColor.rgb,texture2D(phT,pu).rgb,pk);gl_FragColor.a=mix(gl_FragColor.a,1.,pk);
-        gl_FragColor.rgb+=vec3(1.,.55,.22)*.6*smoothstep(0.,1.2,vFl)*exp(-vFl*.2);`);
+        gl_FragColor.rgb+=vec3(1.,.62,.32)*.28*smoothstep(0.,1.2,vFl)*exp(-vFl*.2);`);
     };
     mat.customProgramCacheKey = () => 'photo' + inst;
     return mat;
@@ -80,17 +79,28 @@ export function createScene(canvas, { small = false } = {}) {
       const raw = clamp((p - i.t[0]) / (i.t[1] - i.t[0]));
       if (raw === i.raw) return;
       i.raw = raw; touched = true;
-      const k = raw === 1 ? 1 : i.grow ? 1 - (1 - raw) ** 3 : back(raw), u = 1 - k, f = i.f || [0, 0, 0], q = i.q || [0, 0, 0];
-      const e = raw === 0 ? 0 : i.pop ? Math.max(0, k) : Math.min(1, raw * 5);
-      const sw = u * (i.sw || 0), co = Math.cos(sw), si = Math.sin(sw); // 소용돌이치며 들어온다
-      V.set(i.p[0] + (f[0] * co - f[2] * si) * u, i.p[1] + f[1] * u, i.p[2] + (f[0] * si + f[2] * co) * u);
+      const k = 1 - (1 - raw) ** 3, u = 1 - k, f = i.f || [0, 0, 0];
+      const e = raw === 0 ? 0 : i.pop ? k : Math.min(1, raw * 7);
+      V.set(i.p[0] + f[0] * u, i.p[1] + f[1] * u, i.p[2] + f[2] * u);
       S.set(i.s[0] * e, i.s[1] * e, i.s[2] * e);
       if (i.grow) { S.set(i.s[0], Math.max(.0001, i.s[1] * k), i.s[2]); V.y = i.p[1] - i.s[1] / 2 + S.y / 2; if (!raw) S.set(0, 0, 0) }
-      Q.setFromEuler(E.set(q[0] * u, (i.r || 0) + q[1] * u, q[2] * u));
+      Q.setFromEuler(E.set(0, i.r || 0, 0));
       g.m.setMatrixAt(n, X.compose(V, Q, S));
     });
     if (touched) g.m.instanceMatrix.needsUpdate = true;
   });
+
+  // 조립 방식. a: 조각을 하나씩 곧게 끼운다. b: 층을 통째로 쌓고 외벽도 층 단위로 맞물린다
+  const setLook = v => {
+    look = v; const one = v === 'a';
+    groups.forEach(g => g.items.forEach(i => {
+      const set = (t, d, f) => { i.t = [t, t + d]; i.f = f };
+      if (i.k === 'slab') i.fl < 4 ? set(.08 + i.fl * .035 + (one ? i.b * .008 : 0), .05, [0, one ? 16 : 34, 0]) : set(.212 + (i.fl - 4) * .016 + (one ? i.b * .004 : 0), .042, [0, one ? 14 : 40, 0]);
+      if (i.k === 'room') set(.32 + i.fl * .014 + (one ? i.i * .0045 : 0), .05, [0, 0, i.side * (one ? 17 : 30)]);
+      if (i.k === 'skin') set(.5 + i.fl * .018 + (one ? i.at * .03 : 0) + i.z, one ? .045 : .06, [i.nx * (one ? 11 : 26), 0, i.nz * (one ? 11 : 26)]);
+      i.raw = undefined;
+    }));
+  };
 
   // ---- 땅과 도로 ----
   const ground = new THREE.Mesh(new THREE.CircleGeometry(1000, 64), photo(M({ color: '#23253f', roughness: .95 }), wL, false));
@@ -114,11 +124,11 @@ export function createScene(canvas, { small = false } = {}) {
   for (let x = -30; x <= 30; x += 10) for (let z = -18; z <= 18; z += 9) for (let f = 0; f < 3; f++)
     frame.push({ p: [x, f * PF + PF / 2, z], s: [.9, PF, .9], t: [.05 + f * .035 + (x + 30) * .0006, .1 + f * .035 + (x + 30) * .0006], grow: 1, c: '#8386a3' });
   for (let f = 0; f <= 3; f++) for (let b = 0; b < 4; b++)
-    frame.push({ p: [-24 + b * 16, f * PF, 0], s: [16, .45, 40], t: [.08 + f * .035 + b * .008, .14 + f * .035 + b * .008], f: [(b - 1.5) * 26, 60, 0], q: [0, .8, .3], sw: 1.2, c: '#9a9cb4' });
+    frame.push({ p: [-24 + b * 16, f * PF, 0], s: [16, .45, 40], t: [.08 + f * .035 + b * .008, .14 + f * .035 + b * .008], k: 'slab', fl: f, b, c: '#9a9cb4' });
   for (let f = 0; f < TN; f++) {
     const a = .2 + f * .016, y = PH + f * TF;
     for (let x = -24; x <= 24; x += 8) for (const z of [TZ - 6.6, TZ + 6.6]) frame.push({ p: [TX + x, y + TF / 2, z], s: [.8, TF, .8], t: [a, a + .03], grow: 1, c: '#8386a3' });
-    for (let b = 0; b < 4; b++) frame.push({ p: [TX - TW / 2 + 6.5 + b * 13, y + TF, TZ], s: [13, .4, TD], t: [a + .012 + b * .004, a + .055 + b * .004], f: [b % 2 ? 60 : -60, 40, 20], q: [.4, 1.5, .3], sw: 1.6, c: '#9a9cb4' });
+    for (let b = 0; b < 4; b++) frame.push({ p: [TX - TW / 2 + 6.5 + b * 13, y + TF, TZ], s: [13, .4, TD], t: [a + .012 + b * .004, a + .055 + b * .004], k: 'slab', fl: f + 4, b, c: '#9a9cb4' });
   }
   for (const x of [-20, 16]) frame.push({ p: [TX + x, (PH + TN * TF + 4) / 2, TZ], s: [6, PH + TN * TF + 4, 7], t: [.05, .3], grow: 1, c: '#6b6e90' });
   group(box, M({ roughness: .85 }), frame, true, wL);
@@ -129,12 +139,12 @@ export function createScene(canvas, { small = false } = {}) {
   plan.forEach((row, f) => row.forEach((d, q) => {
     for (let i = 0; i < 3; i++) for (const z of [-14, -6, 6, 14]) {
       const s = z > 0 ? 1 : -1, a = .32 + f * .035 + q * .012 + i * .006;
-      rooms.push({ p: [-24 + q * 16 + (i - 1) * 4.9, f * PF + 2.1, z], s: [4.5, 3.4, 6.6], t: [a, a + .06], f: [0, rnd(0, 16), s * 80], sw: rnd(.6, 1.4), q: [0, rnd(-2, 2), 0], c: dep[d] });
+      rooms.push({ p: [-24 + q * 16 + (i - 1) * 4.9, f * PF + 2.1, z], s: [4.5, 3.4, 6.6], t: [a, a + .06], k: 'room', fl: f, i: q * 3 + i, side: s, c: dep[d] });
     }
   }));
   for (let f = 0; f < TN; f++) for (let i = 0; i < 12; i++) for (const s of [-1, 1]) {
     const a = .4 + f * .012 + i * .003;
-    rooms.push({ p: [TX - TW / 2 + 2.6 + i * 4.25, PH + f * TF + 1.75, TZ + s * 4.6], s: [3.8, 2.8, 4.8], t: [a, a + .055], f: [0, rnd(4, 30), s * 80], sw: rnd(.8, 1.8), q: [rnd(-1, 1), rnd(-2, 2), 0], c: dep.ward });
+    rooms.push({ p: [TX - TW / 2 + 2.6 + i * 4.25, PH + f * TF + 1.75, TZ + s * 4.6], s: [3.8, 2.8, 4.8], t: [a, a + .055], k: 'room', fl: f + 3, i, side: s, c: dep.ward });
   }
   // 부서 색으로 빛나는 유리 상자: 모서리가 밝고 안에 침대가 비친다
   const rc = document.createElement('canvas'); rc.width = 256; rc.height = 192;
@@ -155,11 +165,11 @@ export function createScene(canvas, { small = false } = {}) {
       const cnt = Math.round(len / bay), bw = len / cnt, off = (nx ? w : d) / 2;
       for (let f = 0; f < n; f++) for (let i = 0; i < cnt; i++) {
         const u = -len / 2 + (i + .5) * bw, x = cx + nx * off + (nz ? u * nz : 0), z = cz + nz * off - (nx ? u * nx : 0), y = y0 + f * fh;
-        const a = t0 + span * (.55 * (run + i * bw) / per + .45 * f / n), fly = () => [nx * rnd(40, 105) + rnd(-30, 30), rnd(-4, 46), nz * rnd(40, 105) + rnd(-30, 30)], q = () => [rnd(-3, 3), rnd(-5, 5), rnd(-3, 3)], sw = rnd(1.2, 2.6);
+        const a = t0, mv = { k: 'skin', nx, nz, fl: f + (n > 3 ? 3 : 0), at: (run + i * bw) / per };
         const gh = fh - 1.15;
-        glass.push({ p: [x + nx * .25, y + 1 + gh / 2, z + nz * .25], s: [bw - .12, gh, .14], r, t: [a, a + .13], f: fly(), q: q(), sw });
-        band.push({ p: [x + nx * .45, y + .45, z + nz * .45], s: [bw + .02, 1.15, .75], r, t: [a + .012, a + .14], f: fly(), q: q(), sw, c: '#f6f1ee' });
-        fin.push({ p: [x + nx * .75 + (nz ? bw / 2 * nz : 0), y + fh / 2 + .4, z + nz * .75 - (nx ? bw / 2 * nx : 0)], s: [.2, fh, 1.05], r, t: [a + .025, a + .16], f: fly(), q: q(), sw, c: '#d9a878' });
+        glass.push({ p: [x + nx * .25, y + 1 + gh / 2, z + nz * .25], s: [bw - .12, gh, .14], r, t: [a, 1], ...mv, z: 0 });
+        band.push({ p: [x + nx * .45, y + .45, z + nz * .45], s: [bw + .02, 1.15, .75], r, t: [a, 1], ...mv, z: .006, c: '#f6f1ee' });
+        fin.push({ p: [x + nx * .75 + (nz ? bw / 2 * nz : 0), y + fh / 2 + .4, z + nz * .75 - (nx ? bw / 2 * nx : 0)], s: [.2, fh, 1.05], r, t: [a, 1], ...mv, z: .012, c: '#d9a878' });
         const lit = rnd() < .72; if (lit) glow.push({ p: [x + nx * .36, y + 1 + gh / 2, z + nz * .36], s: [bw - .3, gh - .15, 1], r, t: [.84 + rnd(0, .1), .95 + rnd(0, .05)], pop: 1, c: pick(['#ffcf8a', '#ffdca8', '#ffb765', '#ffe9c9', '#e9945a']) });
       }
       run += len;
@@ -169,14 +179,14 @@ export function createScene(canvas, { small = false } = {}) {
   skin(TX, TZ, TW, TD, PH, TF, TN, 3.25, .52, .12);
   const extra = [], warm = [];
   // 옥상 난간, 기계실, 옥상 정원, 헬기장
-  const E1 = (p, s, t, c, f = [0, 40, 0]) => extra.push({ p, s, t: [t, t + .06], f, c });
+  const E1 = (p, s, t, c, f = [0, 40, 0]) => extra.push({ p, s, t: [t, t + .05], f: f[2] || f[0] ? [Math.sign(f[0]) * 16, 0, Math.sign(f[2]) * 16] : [0, 14, 0], c });
   E1([TX, PH + TN * TF + .7, TZ], [TW + 1.6, 1.5, TD + 1.6], .73, '#f6f1ee');
   E1([TX - 14, PH + TN * TF + 3.2, TZ], [16, 4, 10], .75, '#d9a878');
   E1([0, PH + .5, 0], [65.6, 1.2, 41.6], .7, '#f6f1ee');
   E1([4, PH + 1.2, 11], [50, .5, 13], .74, '#4d8f63');
   // 유리 로비와 입구 지붕
-  for (let i = 0; i < 9; i++) { const x = -10 + i * 2.5; glass.push({ p: [x, 6, 27], s: [2.35, 11.6, .14], t: [.66 + i * .005, .74 + i * .005], f: [0, 30, 40], q: [1, 0, 0] }); fin.push({ p: [x + 1.25, 6, 27.3], s: [.18, 12, .7], t: [.67 + i * .005, .75 + i * .005], f: [0, 34, 40], c: '#d9a878' }); glow.push({ p: [x, 6, 27.1], s: [2.2, 11.2, 1], t: [.85, .95], pop: 1, c: '#ffd49a' }) }
-  for (const s of [-1, 1]) glass.push({ p: [s * 11.2, 6, 23.5], s: [.14, 11.6, 7], t: [.68, .76], f: [s * 40, 20, 0] });
+  for (let i = 0; i < 9; i++) { const x = -10 + i * 2.5; glass.push({ p: [x, 6, 27], s: [2.35, 11.6, .14], t: [.66 + i * .005, .74 + i * .005], f: [0, 0, 16] }); fin.push({ p: [x + 1.25, 6, 27.3], s: [.18, 12, .7], t: [.67 + i * .005, .75 + i * .005], f: [0, 0, 18], c: '#d9a878' }); glow.push({ p: [x, 6, 27.1], s: [2.2, 11.2, 1], t: [.85, .95], pop: 1, c: '#ffd49a' }) }
+  for (const s of [-1, 1]) glass.push({ p: [s * 11.2, 6, 23.5], s: [.14, 11.6, 7], t: [.68, .76], f: [s * 14, 0, 0] });
   E1([0, 12.2, 23.6], [24.4, .7, 8.6], .71, '#f6f1ee');
   E1([0, 5.4, 32], [30, .55, 11], .73, '#f6f1ee', [0, 20, 40]);
   for (const x of [-13, 13]) E1([x, 2.6, 36], [.45, 5.2, .45], .72, '#d9a878');
@@ -188,7 +198,7 @@ export function createScene(canvas, { small = false } = {}) {
   group(box, new THREE.MeshStandardMaterial({ color: '#8fb2e8', roughness: .06, metalness: .85, transparent: true, opacity: .62, envMapIntensity: 1.5 }), glass, false);
   const glowMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: .93, side: THREE.DoubleSide });
   group(new THREE.PlaneGeometry(1, 1), glowMat, glow, false); group(box, new THREE.MeshBasicMaterial(), warm, false, wL);
-  const px = TX + 15, py = PH + TN * TF, discs = [{ p: [px, py + 2.6, TZ], s: [8.4, .7, 8.4], t: [.75, .82], f: [0, 50, 0], c: '#565a78' }];
+  const px = TX + 15, py = PH + TN * TF, discs = [{ p: [px, py + 2.6, TZ], s: [8.4, .7, 8.4], t: [.75, .82], f: [0, 14, 0], c: '#565a78' }];
   group(new THREE.CylinderGeometry(1, 1, 1, 48), M({}), discs);
   const pad = [[-1.9, 0, .8, 5.4], [1.9, 0, .8, 5.4], [0, 0, 3.2, .8]].map(a => ({ p: [px + a[0], py + 3, TZ + a[1]], s: [a[2], .1, a[3]], t: [.8, .86], pop: 1, c: '#fff4e6' }));
   group(box, new THREE.MeshBasicMaterial(), pad, false);
@@ -243,16 +253,6 @@ export function createScene(canvas, { small = false } = {}) {
   const dust = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pts, 3)), new THREE.PointsMaterial({ color: '#ffd9a6', size: .55, transparent: true, opacity: .55, depthWrite: false }));
   scene.add(dust);
 
-  // 소용돌이 불티
-  const SN = small ? 700 : 1500, sd = new Float32Array(SN * 3).map(() => rnd());
-  const sparkU = { p: { value: 0 }, time: { value: 0 }, px: { value: 1 } };
-  const sparks = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(sd, 3)), new THREE.ShaderMaterial({
-    uniforms: sparkU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: 'uniform float p,time,px;varying float a;varying vec3 c;void main(){float l=fract(position.x+time*(.05+position.z*.06)),h=l*l*62.,r=mix(82.,24.,sqrt(l))+position.y*20.,g=position.y*6.283+time*(.35+position.z*.5)+l*5.;vec4 m=modelViewMatrix*vec4(cos(g)*r,h,sin(g)*r-4.,1.);a=smoothstep(0.,.12,l)*(1.-smoothstep(.7,1.,l))*smoothstep(.02,.12,p)*(1.-smoothstep(.8,.96,p))*(.5+.5*sin(time*6.+position.z*40.));c=mix(vec3(1.,.55,.2),vec3(.5,.72,1.),step(.62,position.z)*(1.-smoothstep(.3,.7,p)));gl_PointSize=px*(.5+position.y*position.y*2.)*520./-m.z;gl_Position=projectionMatrix*m;}',
-    fragmentShader: 'varying float a;varying vec3 c;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(c,a*smoothstep(.5,0.,d));}'
-  }));
-  sparks.frustumCulled = false; scene.add(sparks);
-
   // 빛으로 그은 도면: 건물 윤곽이 먼저 그려지고 골조가 그 자리를 채운다
   const lines = [], rect = (cx, cz, w, d, y) => { const a = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(k => [cx + k[0] * w / 2, y, cz + k[1] * d / 2]); a.forEach((k, i) => lines.push(...k, ...a[(i + 1) % 4])) };
   const posts = (cx, cz, w, d, y0, y1, n, m) => { for (let i = 0; i <= n; i++) for (const s of [-1, 1]) lines.push(cx - w / 2 + w * i / n, y0, cz + s * d / 2, cx - w / 2 + w * i / n, y1, cz + s * d / 2); for (let i = 1; i < m; i++) for (const s of [-1, 1]) lines.push(cx + s * w / 2, y0, cz - d / 2 + d * i / m, cx + s * w / 2, y1, cz - d / 2 + d * i / m) };
@@ -265,10 +265,6 @@ export function createScene(canvas, { small = false } = {}) {
     fragmentShader: 'varying float y;uniform float h,o;void main(){float e=h-y;if(e<0.)discard;gl_FragColor=vec4(mix(vec3(.35,.6,1.),vec3(1.,.95,.85),exp(-e*.35)),o*(.42+exp(-e*.35)));}'
   }));
   holo.frustumCulled = false; scene.add(holo);
-
-  // 단계가 바뀔 때 땅으로 번지는 빛의 고리
-  const wave = new THREE.Mesh(new THREE.RingGeometry(.93, 1, 128).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffb46a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-  wave.position.y = .5; scene.add(wave);
 
   // ---- 화면 ----
   let W = 1, H = 1, tall = false;
@@ -302,18 +298,16 @@ export function createScene(canvas, { small = false } = {}) {
     front.intensity = 420 * smooth(.86, .97, p); cityMat.emissiveIntensity = 1.5 * smooth(.86, 1, p);
     const on = ph.t.value?.ready ? 1 : 0;
     wF.value = on * smooth(.5, .6, p); wC.value = on * smooth(.79, .88, p); wL.value = on * smooth(.86, .97, p);
-    sparkU.p.value = p; sparkU.time.value = time; sparkU.px.value = H * renderer.getPixelRatio() / 800; sparks.visible = p < .97;
     holoU.h.value = 50 * smooth(0, .13, p); holoU.o.value = 1 - smooth(.3, .5, p); holo.visible = p < .5;
-    const s0 = [.05, .31, .54, .79].filter(k => k <= p).pop(), wq = s0 === undefined ? 1 : (p - s0) / .1; wave.visible = wq < 1; if (wave.visible) { wave.scale.setScalar(20 + 190 * (1 - (1 - wq) ** 2)); wave.material.opacity = .8 * (1 - wq) ** 1.5 }
     dust.material.opacity = .55 * (1 - smooth(.85, .97, p));
     glowMat.opacity = .93;
     renderer.toneMappingExposure = mix(1.05, 1.0, d);
-    drive(time, smooth(.86, .92, p) * (1 - smooth(.95, .99, p))); dust.rotation.y = time * .01;
-    const e = smooth(-.08, .9, p), ang = mix(-1.15, END, e) + sway * .05, r = v.r * mix(.8, 1, e);
+    drive(time, smooth(.86, .92, p) * (1 - smooth(.95, .99, p))); 
+    const e = smooth(-.08, .9, p), ang = mix(.2, END, e) + sway * .05, r = v.r * mix(.8, 1, e);
     camera.position.set(Math.sin(ang) * r, mix(66, v.y, e), Math.cos(ang) * r);
     camera.lookAt(v.aim[0], mix(12, v.aim[1], smooth(0, .4, p)), v.aim[2]);
     renderer.render(scene, camera);
   };
-  resize();
-  return { render, resize, renderer, isTall: () => tall };
+  setLook(look); resize();
+  return { setLook, render, resize, renderer, isTall: () => tall };
 }
