@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{color-scheme:dark;--ink:#0d1130;--deep:#080b22;--sun:#ff7a3c;--lamp:#ffd08a;--text:#f6f1ee;--soft:#c3c4dc;--pad:clamp(20px,5vw,80px);--ko:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--en:Archivo,"Pretendard Variable",Pretendard,sans-serif}
+:root{color-scheme:dark;--t1:clamp(34px,4.6vw,68px);--t2:clamp(24px,2.5vw,36px);--t3:clamp(18px,1.4vw,20px);--lead:clamp(17px,1.5vw,21px);--small:15px;--ink:#0d1130;--deep:#080b22;--sun:#ff7a3c;--lamp:#ffd08a;--text:#f6f1ee;--soft:#c3c4dc;--pad:clamp(20px,5vw,80px);--ko:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--en:Archivo,"Pretendard Variable",Pretendard,sans-serif}
 *,*::before,*::after{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;background:var(--ink)}
 body{margin:0;color:var(--text);background:var(--ink);font:400 17px/1.7 var(--ko);letter-spacing:-.01em;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
@@ -17,8 +17,8 @@ button,input{font:inherit;color:inherit}a{color:inherit}
 :focus-visible{outline:3px solid var(--lamp);outline-offset:4px}
 .en{font-family:var(--en);font-stretch:125%;font-weight:800;letter-spacing:-.045em;line-height:.92;display:block}
 .wrap{max-width:1280px;margin:auto}
-.head .en{font-size:clamp(38px,7.2vw,104px)}
-.head p{font-size:clamp(19px,2vw,26px);font-weight:600;line-height:1.5;margin-top:18px;max-width:28em}
+.head .en{font-size:var(--t1)}
+.head p{font-size:var(--lead);font-weight:500;line-height:1.6;margin-top:16px;max-width:28em}
 
 /* 조립되는 병원 */
 .hero{position:relative;height:100svh;min-height:600px;overflow:hidden;background:linear-gradient(#070b24,#2a3270)}
@@ -29,8 +29,8 @@ button,input{font:inherit;color:inherit}a{color:inherit}
 @keyframes breathe{to{transform:scale(1.06)}}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#070b2466,transparent 22%,transparent 55%,#0a0d28b8 80%,var(--ink))}
 .title{position:absolute;z-index:2;inset:auto var(--pad) 132px;display:flex;flex-direction:column-reverse;gap:20px;pointer-events:none}
-.title h1{letter-spacing:-.025em;font-size:min(9.6vw,20svh);white-space:nowrap;margin-left:-.05em}
-.title p{font-weight:600;font-size:clamp(17px,1.5vw,21px);line-height:1.55}
+.title h1{letter-spacing:-.025em;font-size:min(7.6vw,17svh,124px);white-space:nowrap;margin-left:-.05em}
+.title p{font-weight:600;font-size:var(--lead);line-height:1.55}
 .build{position:absolute;z-index:3;inset:auto var(--pad) 26px}
 .build input{appearance:none;-webkit-appearance:none;width:100%;height:32px;margin:0;background:none;cursor:grab;display:block;touch-action:pan-y}
 .build input::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--lamp) var(--p,0%),#ffffff4d var(--p,0%))}
@@ -42,7 +42,7 @@ button,input{font:inherit;color:inherit}a{color:inherit}
 .steps button .en{font-size:15px;font-weight:700;letter-spacing:-.02em;line-height:1.35}
 .steps button[aria-current=true]{opacity:1}
 
-.replay{position:absolute;z-index:3;top:max(20px,env(safe-area-inset-top));right:var(--pad);width:56px;height:56px;padding:0;border:1px solid #ffffff80;border-radius:50%;background:#0d113066;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;display:grid;place-content:center}
+.replay{position:absolute;z-index:3;top:max(20px,env(safe-area-inset-top));right:var(--pad);width:56px;height:56px;padding:0;border:1px solid #ffffff80;border-radius:50%;background:#0d113099;cursor:pointer;display:grid;place-content:center}
 .replay i{margin-left:4px;border:solid transparent;border-width:10px 0 10px 16px;border-left-color:#fff}
 .replay:hover{background:var(--lamp)}.replay:hover i{border-left-color:var(--ink)}
 .looks{position:absolute;z-index:3;top:max(84px,calc(env(safe-area-inset-top) + 64px));right:var(--pad);display:grid;gap:8px}
@@ -52,7 +52,6 @@ button,input{font:inherit;color:inherit}a{color:inherit}
 /* 부서 넘기기 */
 .dept{position:relative;height:100svh;min-height:660px;max-height:1050px;overflow:hidden;background:var(--deep)}
 .bg{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse var(--gx,78%) 64% at 50% 44%,var(--c),color-mix(in srgb,var(--c) 45%,var(--d)) 45%,var(--d) 100%)}
-.word{position:absolute;inset:11% 0 auto;text-align:center;white-space:nowrap;font-size:var(--fs);color:#fff;will-change:transform,opacity}
 .model{position:absolute;left:50%;top:45%;width:min(88vw,74svh,760px);transform:translate(-50%,-50%);will-change:transform,opacity;filter:drop-shadow(0 40px 40px #0006)}
 .bit{position:absolute;left:50%;top:45%;will-change:transform,opacity}
 .bit img{display:block;width:100%;filter:drop-shadow(0 18px 18px #0005);animation:float var(--s) ease-in-out infinite alternate}
@@ -61,8 +60,9 @@ button,input{font:inherit;color:inherit}a{color:inherit}
 .rail::-webkit-scrollbar{display:none}
 .rail article{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;align-items:end;padding:0 var(--pad) 118px}
 .rail article>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 56px;align-items:end;max-width:1280px;width:100%;margin:auto;margin-bottom:0}
-.rail h3{font-size:clamp(34px,4.4vw,64px);font-weight:800;line-height:1.1;letter-spacing:-.04em}
-.rail dl{display:flex;flex-wrap:wrap;gap:4px 40px;justify-content:end;font-size:17px;line-height:1.5}
+.rail h3{font-size:var(--t2);font-weight:700;line-height:1.2;letter-spacing:-.03em}
+.rail h3 .en{font-size:var(--t1);margin-bottom:.22em}
+.rail dl{display:flex;flex-wrap:wrap;gap:4px 40px;justify-content:end;font-size:16px;line-height:1.55}
 .rail dt{font-weight:700}.rail dd{color:#ffffffd9}
 .fade{position:absolute;inset:auto 0 0;height:42%;background:linear-gradient(transparent,#05071acc);pointer-events:none;z-index:2}
 .pick{position:absolute;z-index:4;inset:auto var(--pad) 26px;display:flex;align-items:center;gap:8px;max-width:1280px;margin:auto}
@@ -104,37 +104,37 @@ fieldset{border:0;padding:0;margin:0}
 .shot img,.shot video{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 50px 120px #12062999,0 0 0 1px #ffffff40;transform:rotateX(calc(var(--k,0)*38deg)) scale(calc(1 - var(--k,0)*.14));transform-origin:50% 100%}
 figcaption{font-size:15px;margin-top:20px;text-align:center}
 .flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px;margin-top:clamp(44px,6vw,80px);color:#fff}
-.flow .en{font-size:clamp(22px,2vw,28px);margin-bottom:10px}
-.flow h3{font-size:19px;font-weight:800;line-height:1.4}.flow p{font-size:16px;line-height:1.6;margin-top:4px}
+.flow .en{font-size:clamp(21px,1.8vw,26px);margin-bottom:10px}
+.flow h3{font-size:var(--t3);font-weight:700;line-height:1.4}.flow p{font-size:16px;line-height:1.6;margin-top:4px}
 
 /* 모듈 */
 .mods{padding:clamp(80px,11vw,160px) var(--pad);background:var(--deep)}
 .floors{margin-top:clamp(36px,5vw,64px);display:grid;gap:10px}
 .floors>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px 40px;align-items:center;padding:clamp(24px,3vw,40px);border-radius:26px;background:linear-gradient(100deg,var(--c),var(--d))}
-.floors h3 .en{font-size:clamp(30px,4vw,56px)}.floors h3{font-weight:600;font-size:18px;line-height:1.4}
+.floors h3 .en{font-size:var(--t2)}.floors h3{font-weight:600;font-size:var(--t3);line-height:1.4}
 .floors h3 .en{margin-bottom:8px}
-.floors ul{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:18px;font-weight:600}
+.floors ul{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:17px;font-weight:500}
 .who{padding:0 var(--pad) clamp(80px,11vw,160px);background:var(--deep)}
 .who .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px clamp(28px,6vw,90px)}
-.who .en{font-size:clamp(28px,3.4vw,46px);margin-bottom:8px}.who h2{font-weight:700;font-size:19px;margin-bottom:16px}
+.who .en{font-size:var(--t2);margin-bottom:8px}.who h2{font-weight:700;font-size:var(--t3);margin-bottom:16px}
 .who p{max-width:34em;color:var(--soft)}.who p+p{margin-top:12px}
 .works{padding:0 var(--pad) clamp(80px,11vw,160px);background:var(--deep)}#cases{padding-top:clamp(80px,11vw,160px);padding-bottom:0}
 .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px;margin-top:40px}
-.list img{width:100%;display:block;border-radius:18px;margin-bottom:16px}.list h3{font-size:22px;font-weight:700}
+.list img{width:100%;display:block;border-radius:18px;margin-bottom:16px}.list h3{font-size:var(--t3);font-weight:700}
 footer{position:relative;padding:clamp(180px,28vw,380px) var(--pad) 40px;background:linear-gradient(var(--deep) 2%,#080b2255 45%,#080b22e6 85%),url(images/hero_land.webp) 50% 60%/cover}
-footer .en{letter-spacing:-.025em;font-size:min(13.4vw,150px)}
+footer .en{letter-spacing:-.025em;font-size:clamp(46px,6vw,88px)}
 footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 32px;margin-top:22px;font-weight:600}
 footer a{display:inline-block;padding:10px 0;font-weight:700}
-footer .me{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 32px;margin-top:18px;font-size:clamp(18px,1.6vw,22px)}
+footer .me{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 32px;margin-top:18px;font-size:var(--t3)}
 footer .me[hidden]{display:none}
 footer .job{display:block;margin-top:4px;font-size:.88em}
 footer .note{margin-top:14px;font-weight:400}
 [hidden]{display:none!important}
 @media(max-width:1100px){.flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:820px){
- .title{bottom:122px;gap:14px}.title h1{font-size:14.2vw}
+ .title{bottom:122px;gap:14px}.title h1{font-size:12.6vw}
  .build{bottom:16px}.steps button{font-size:min(15px,4vw);letter-spacing:-.03em}.steps button .en{font-size:min(13px,3.5vw);font-stretch:100%;letter-spacing:-.02em}
- .dept{--gx:150%}.word{top:9%}.model{top:41%;width:min(104vw,56svh)}.bit{top:41%}
+ .dept{--gx:150%}.model{top:41%;width:min(104vw,56svh)}.bit{top:41%}
  .rail article{padding-bottom:92px}.rail article>div{grid-template-columns:minmax(0,1fr)}
  .rail dl{display:grid;gap:4px;justify-content:start;font-size:16px}.rail dl div{display:grid;grid-template-columns:4.2em minmax(0,1fr)}
  .pick{bottom:16px;gap:4px}.pick button{font-size:15px;padding:0}
@@ -163,7 +163,7 @@ footer .note{margin-top:14px;font-weight:400}
 </section>
 
 <section class="make" id="make"><div class="wrap">
- <div class="head"><h2 class="en">Build a ward</h2><p>병상 수와 복도 폭을 바꿔 병동을 직접 조립해 보세요. 병상이 늘면 간호 스테이션도 함께 길어집니다.</p></div>
+ <div class="head"><h2 class="en">Build a ward</h2><p>병상 수와 복도 폭을 바꿔 병동을 직접 조립해 보세요. 병상이 늘면 간호 스테이션도 함께 길어지고, 휴게실은 늘 들어갑니다.</p></div>
  <div class="ctl">
   <label for="beds"><span>필요한 병상</span><output id="bedsOut"></output></label>
   <input id="beds" type="range" min="36" max="60" step="4" value="40">
@@ -217,14 +217,13 @@ const D=[
 // 장비 여섯 개의 자리: 가로, 세로(모형 폭 대비), 크기, 깊이
 const wide=[[-.62,-.3,.25,1.3],[.6,-.36,.2,1.1],[.7,.16,.27,1.6],[-.7,.2,.23,1.5],[-.33,-.4,.16,.8],[.4,.36,.18,1.9]],
  slim=[[-.35,-.33,.24,1.3],[.37,-.37,.2,1.1],[.35,.27,.25,1.6],[-.36,.25,.21,1.5],[-.05,-.46,.13,.8],[.03,.47,.17,1.9]],spot=innerWidth<821?slim:wide;
-$('show').innerHTML=D.map(d=>`<div class="bg" style="--c:${d[3]};--d:${d[4]}"></div>`).join('')+D.map(d=>`<div class="word en" style="--fs:min(${(97/(d[1].length*(d[1]==='WARD'?1.04:.96))).toFixed(1)}vw,40svh)">${d[1]}</div>`).join('')+D.map((d,i)=>`<img class="model" src="images/cut/${d[2]}.webp" alt="" ${i>1?'loading="lazy"':''}>`).join('')+D.map((d,i)=>spot.map((s,k)=>`<div class="bit" data-d="${i}" data-k="${k}"><img src="images/cut/${d[2]}_${k+1}.webp" alt="" style="--s:${3+k*.55}s" ${i>1?'loading="lazy"':''}></div>`).join('')).join('');
-$('rail').innerHTML=D.map(d=>`<article><div><h3>${d[0]}</h3><dl><div><dt>조건</dt><dd>${d[5]}</dd></div><div><dt>검사</dt><dd>${d[6]}</dd></div></dl></div></article>`).join('');
+$('show').innerHTML=D.map(d=>`<div class="bg" style="--c:${d[3]};--d:${d[4]}"></div>`).join('')+D.map((d,i)=>`<img class="model" src="images/cut/${d[2]}.webp" alt="" ${i>1?'loading="lazy"':''}>`).join('')+D.map((d,i)=>spot.map((s,k)=>`<div class="bit" data-d="${i}" data-k="${k}"><img src="images/cut/${d[2]}_${k+1}.webp" alt="" style="--s:${3+k*.55}s" ${i>1?'loading="lazy"':''}></div>`).join('')).join('');
+$('rail').innerHTML=D.map(d=>`<article><div><h3><span class="en">${d[1]}</span>${d[0]}</h3><dl><div><dt>조건</dt><dd>${d[5]}</dd></div><div><dt>검사</dt><dd>${d[6]}</dd></div></dl></div></article>`).join('');
 $('pick').innerHTML=D.map(d=>`<button aria-label="${d[0]} 보기">${d[7]}</button>`).join('');
-const rail=$('rail'),all=q=>[...document.querySelectorAll(q)],bgs=all('.bg'),words=all('.word'),models=all('.model'),bits=all('.bit'),btn=[...$('pick').children];
+const rail=$('rail'),all=q=>[...document.querySelectorAll(q)],bgs=all('.bg'),models=all('.model'),bits=all('.bit'),btn=[...$('pick').children];
 let now=-1,mx=0,my=0;
 const move=()=>{const w=rail.clientWidth,h=rail.clientHeight,p=rail.scrollLeft/w,i=lim(Math.round(p),0,4),mw=models[0].offsetWidth||400;
  bgs.forEach((b,k)=>b.style.opacity=k<=p?1:lim(1-(k-p)));
- words.forEach((b,k)=>{const o=k-p;b.style.opacity=lim(1-Math.abs(o)*1.7);b.style.transform=`translateX(${o*70-mx*1.2}vw) scale(${1+Math.abs(o)*.25})`});
  models.forEach((b,k)=>{const o=k-p,a=Math.abs(o);b.style.opacity=a>1.6?0:1;b.style.zIndex=a<.5?1:0;
   b.style.transform=`translate(-50%,-50%) translate(${o*Math.max(w*.47,mw*.72)+mx*14}px,${a*h*.05+my*10}px) rotate(${o*-13}deg) scale(${1-Math.min(a,1.5)*.46})`;b.style.filter=a>.3?`brightness(${1-lim(a)*.45})`:''});
  bits.forEach(b=>{const o=b.dataset.d-p,a=Math.abs(o),s=spot[b.dataset.k],e=lim(1-a*1.5),u=1+(1-e)*.9,edge=w/2-mw*s[2]*.42,x=lim(s[0]*mw,-edge,edge);b.style.width=mw*s[2]+'px';b.style.opacity=e;b.style.visibility=e?'visible':'hidden';b.style.zIndex=s[3]>1.2?2:0;
@@ -245,7 +244,7 @@ const M=6.6,RD=8,ND=6.6,plan=$('plan'),INK='#0d1130';
 const build=play=>{
  const want=+$('beds').value,n1=+$('single').value,cor=+document.querySelector('[name=cor]:checked').value/1000;
  $('bedsOut').textContent=want;$('singleOut').textContent=n1;
- const n4=Math.ceil((want-n1)/4),mods=[...Array(n4).fill(4),...Array(n1/2).fill(1)],north=Math.ceil(mods.length/2),beds=n4*4+n1,W=north*M,H=RD*2+cor*2+ND;
+ const n4=Math.ceil((want-n1)/4),mods=[...Array(n4).fill(4),...Array(n1/2).fill(1)],north=Math.ceil(mods.length/2),odd=mods.length%2,END=4.4,beds=n4*4+n1,W=north*M+(odd?0:END),H=RD*2+cor*2+ND;
  const tall=plan.parentNode.clientWidth<760,P=(x,y)=>tall?[y,x]:[x,y],f=v=>+v.toFixed(3);let o='',k=0;
  const R=(x,y,w,h,a)=>{const p=P(x,y),s=P(w,h);return`<rect x="${f(p[0])}" y="${f(p[1])}" width="${f(s[0])}" height="${f(s[1])}" ${a}/>`};
  const L=(x1,y1,x2,y2,a)=>{const p=P(x1,y1),s=P(x2,y2);return`<path d="M${f(p[0])} ${f(p[1])}L${f(s[0])} ${f(s[1])}" ${a}/>`};
@@ -263,7 +262,12 @@ const build=play=>{
   s+=L(dx,ey,dx+1.1,ey,`stroke="${c}" stroke-width="${WALL+.02}"`)+L(dx,ey,dx,ey+q*1.1,'stroke="#7a4a12" stroke-width=".13"')+`<path d="M${P(dx+1.1,ey).map(f).join(' ')}C${C}" ${thin}/>`+T(x+w/2,tall?Y(4.3,0):Y(4.95,0),[bed+'인실'],bed===4?1.05:.95);
   rooms.push({x:dx+.55,top});o+=G(s)};
  mods.forEach((b,i)=>{const top=i%2===0,x=Math.floor(i/2)*M;if(b===4)room(x,M,top,4);else{room(x,M/2,top,1);room(x+M/2,M/2,top,1)}});
- if(mods.length%2)o+=G(R(W-M,H-RD,M,RD,fill('#ffb48f'))+T(W-M/2,H-RD/2,['휴게실']));
+ // 휴게실은 병상 수와 상관없이 늘 있다. 남는 칸이 있으면 그 자리에, 없으면 끝에 한 칸을 더해 상담실과 마주 둔다
+ const side=(w,top,c,t,seats)=>{const x=W-w,y=top?0:H-RD,cx=x+w/2,ey=top?RD:H-RD,cy=top?2.5:H-2.5,p=P(cx,cy);let g=R(x,y,w,RD,fill(c))+L(cx-.9,ey,cx+.9,ey,`stroke="${c}" stroke-width="${WALL+.03}"`);
+  g+=`<circle cx="${f(p[0])}" cy="${f(p[1])}" r=".62" fill="#fffaf0" stroke="#7a4a12" stroke-width=".08"/>`;
+  for(let i=0;i<seats;i++){const a=Math.PI*2*i/seats+Math.PI/4;g+=`<circle cx="${f(p[0]+Math.cos(a)*1.15)}" cy="${f(p[1]+Math.sin(a)*1.15)}" r=".33" fill="#c98a3c"/>`}
+  o+=G(g+T(cx,top?RD-2.6:H-RD+2.6,[t]))};
+ side(odd?M:END,false,'#ffb48f','휴게실',4);if(!odd)side(END,true,'#e9d3f5','상담실',2);
  // 가운데: 계단 | 마주보는 승강기와 홀 | 청결 승강기·전실 + 청결/물품 | 간호 스테이션 | 오염 + 오염 승강기·전실 | 계단
  const ink=`stroke="${INK}"`,hy=ND/2,ST=2.8,EV=2.2,HL=2.8,AN=2.6,gap=W<36?1.2:W<45?2:2.4,rest=W-ST*2-EV*2-HL-AN*2-gap*2,
   sh=rest>26?2.6:0,free=rest-sh*2,ns=free*.5+(beds-36)*.04,clean=(free-ns)*.52,dirty=free-ns-clean,dark=`;fill:${INK}`;
@@ -291,14 +295,14 @@ const build=play=>{
  const far=rooms.map(r=>({...r,d:Math.abs(r.x-nx)+cor})).sort((a,b)=>b.d-a.d)[0],cy=far.top?c1+cor/2:c3+cor/2,ey=far.top?c1:H-RD;
  const pts=[[nx,far.top?c2+.5:c3-.5],[nx,cy],[far.x,cy],[far.x,ey]].map(p=>P(...p).map(f).join(' ')),e=P(far.x,ey);
  // 기둥은 병실 안쪽 모서리에만 둔다. 복도 쪽 면은 벽과 나란하다
- const CS=.72,cw=WALL/2,cols=Array.from({length:north+1},(_,i)=>[-cw,RD+cw-CS,H-RD-cw,H+cw-CS].map(y=>R(lim(i*M-CS/2,-cw,W+cw-CS),y,CS,CS,`class="f" style="--d:${(i*.03).toFixed(2)}s" fill="${INK}"`)).join('')).join('');
+ const CS=.72,cw=WALL/2,cols=[...Array.from({length:north+1},(_,i)=>i*M),...(odd?[]:[W])].map((gx,i)=>[-cw,RD+cw-CS,H-RD-cw,H+cw-CS].map(y=>R(lim(gx-CS/2,-cw,W+cw-CS),y,CS,CS,`class="f" style="--d:${(i*.03).toFixed(2)}s" fill="${INK}"`)).join('')).join('');
  const floor=R(-cw,-cw,W+WALL,H+WALL,`fill="#3a47a0" ${ink} stroke-width="${WALL}"`);
  const v=P(W+1.6,H+1.6),vw=tall?v[0]:Math.max(v[0],36);
  plan.setAttribute('viewBox',`${f(-.8-(vw-v[0])/2)} -.8 ${f(vw)} ${f(v[1])}`);
  plan.innerHTML=floor+o+cols+`<path class="path" pathLength="1" stroke-dasharray="1" d="M${pts.join('L')}" fill="none" stroke="#ff5a2a" stroke-width=".55" stroke-linejoin="round"/><circle class="f" style="--d:3.1s" cx="${f(e[0])}" cy="${f(e[1])}" r=".7" fill="#ff5a2a"/>`;
  plan.classList.remove('play');if(play&&!still.matches){plan.getBoundingClientRect();plan.classList.add('play')}
  const over=beds-want;
- $('res').innerHTML=[['놓인 병상',beds+'개'+(over?` (${over}개 많음)`:'')],['병실',`4인실 ${n4}개, 1인실 ${n1}개`],['전체 길이',W.toFixed(1)+'m'],['바닥면적',Math.round(W*H).toLocaleString()+'㎡'],['가장 먼 병실까지',far.d.toFixed(1)+'m']].map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')};
+ $('res').innerHTML=[['놓인 병상',beds+'개'+(over?` (${over}개 많음)`:'')],['병실',`4인실 ${n4}개`+(n1?`, 1인실 ${n1}개`:'')],['함께 있는 방',odd?'휴게실':'휴게실, 상담실'],['전체 길이',W.toFixed(1)+'m'],['바닥면적',Math.round(W*H).toLocaleString()+'㎡'],['가장 먼 병실까지',far.d.toFixed(1)+'m']].map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')};
 $('make').addEventListener('input',()=>build(false));$('go').onclick=()=>{build(true);if(innerWidth<821)plan.scrollIntoView({block:'start',behavior:still.matches?'auto':'smooth'})};
 build(false);
 const seen=new IntersectionObserver(e=>{if(e[0].isIntersecting){seen.disconnect();build(true)}},{threshold:.25});seen.observe(plan);
@@ -329,24 +333,28 @@ const $=i=>document.getElementById(i),hero=$('hero'),scrub=$('scrub'),still=matc
 const STEP=[['Site','땅',0,.06],['Structure','골조',.05,.31],['Rooms','부서',.31,.53],['Façade','외장재',.54,.79],['City','주변 도시',.79,1]];
 $('steps').innerHTML=STEP.map(s=>`<button><span class="en">${s[0]}</span>${s[1]}</button>`).join('');
 const btn=[...$('steps').children];
-// 막대는 다섯 단계를 같은 폭으로 나눈다
-const toP=u=>{const i=Math.max(0,Math.min(4,Math.floor(u*5))),a=i?STEP[i-1][3]:0;return a+(STEP[i][3]-a)*(u*5-i)};
-let u=.1,goal=1,speed=1/13,sc,busy=false,last=0,clock=0,seen=true,slow=0,n=0;
+// 막대는 다섯 단계를 같은 폭으로 나눈다. 단계가 바뀌는 곳에서 속도가 튀지 않도록 곡선으로 잇는다
+const KN=[0,...STEP.map(s=>s[3])],DV=STEP.map((s,i)=>KN[i+1]-KN[i]),SL=KN.map((_,i)=>i===0?DV[0]*.6:i===5?DV[4]*.7:2*DV[i-1]*DV[i]/(DV[i-1]+DV[i]));
+const toP=u=>{const i=Math.max(0,Math.min(4,Math.floor(u*5))),t=u*5-i,t2=t*t,t3=t2*t;return KN[i]*(2*t3-3*t2+1)+SL[i]*(t3-2*t2+t)+KN[i+1]*(3*t2-2*t3)+SL[i+1]*(t3-t2)};
+// 조경과 도시는 볼 것이 많아 천천히 지나간다
+const pace=u=>{const k=Math.min(1,Math.max(0,(u-.74)/.1));return 1-.42*k*k*(3-2*k)};
+let u=.1,goal=1,speed=1/13,sc,busy=false,last=0,seen=true,slow=0,n=0,ratio=1;
 const label=()=>{scrub.value=u*1000;scrub.style.setProperty('--p',u*100+'%');const i=Math.min(4,Math.floor(u*5));btn.forEach((b,k)=>b.setAttribute('aria-current',k===i));scrub.setAttribute('aria-valuetext',STEP[i][1])};
-const tick=t=>{const dt=Math.min(.12,Math.max(0,(t-last)/1000||.016));last=t;clock+=dt;
- if(u!==goal)u=goal>u?Math.min(goal,u+dt*speed):Math.max(goal,u-dt*Math.max(speed,.5));
+const tick=t=>{const dt=Math.min(.05,Math.max(0,(t-last)/1000||.016));last=t;
+ if(u!==goal)u=goal>u?Math.min(goal,u+dt*speed*pace(u)):Math.max(goal,u-dt*Math.max(speed,.5));
  label();hero.classList.toggle('done',u>=1);
- const s=performance.now();sc.render(toP(u),clock);
- if(++n<60&&dt>.045&&++slow===14){sc.renderer.setPixelRatio(1);sc.renderer.shadowMap.autoUpdate=false;sc.resize()}
+ sc.render(toP(u));
+ // 느린 기기에서는 해상도를 한 단계씩 낮춰 움직임을 지킨다
+ slow+=dt>.024?1:0;if(++n===30){if(slow>12&&ratio>.5){ratio*=.78;sc.renderer.setPixelRatio(full*ratio);sc.resize()}n=slow=0}
  if(u>=1)rest+=dt;else rest=0;
  busy=seen&&!(u>=1&&rest>1.8);if(busy)requestAnimationFrame(tick)};
-let rest=0;const wake=()=>{if(sc&&!busy&&seen){busy=true;last=performance.now();requestAnimationFrame(tick)}};
+let rest=0,full=1;const wake=()=>{if(sc&&!busy&&seen){busy=true;last=performance.now();requestAnimationFrame(tick)}};
 scrub.addEventListener('input',()=>{u=goal=scrub.value/1000;rest=0;label();wake()});
 btn.forEach((b,i)=>b.onclick=()=>{u=Math.max(0,i/5-.001);goal=i===4?1:(i+1)/5-.002;speed=1/13;rest=0;label();wake()});
 $('replay').onclick=()=>{u=0;goal=1;speed=1/13;rest=0;hero.classList.remove('done');label();wake()};
 const finish=()=>{u=goal=1;label();hero.classList.add('done')};
 if(still){finish();$('replay').hidden=true}
-try{const{createScene}=await import('./scene.js?v=c3ccb6c9');sc=createScene($('stage'),{small:innerWidth<821,look:window.SITE?.look||'a'});sc.resize();
+try{const{createScene}=await import('./scene.js?v=4b6e1651');sc=createScene($('stage'),{small:innerWidth<821,look:window.SITE?.look||'a'});full=sc.renderer.getPixelRatio();sc.render(toP(u));await Promise.race([sc.ready(),new Promise(r=>setTimeout(r,2500))]);
  new ResizeObserver(()=>{sc.resize();rest=0;wake()}).observe(hero);
  new IntersectionObserver(e=>{seen=e[0].isIntersecting;wake()}).observe(hero);wake();
 }catch(e){console.warn(e);finish();$('replay').hidden=true}
