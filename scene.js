@@ -26,24 +26,31 @@ export function createScene(canvas, { small = false, look = 'a' } = {}) {
   const wT = { value: 0 }, wF = { value: 0 }, wS = { value: 0 }, wL = { value: 0 }, wG = { value: 0 };
   // 조경은 건물에서 바깥으로 퍼진다. front는 그 물결이 닿은 거리, green은 나무가 자란 정도
   const front = { value: 0 }, green = { value: new THREE.Vector2() }, mask = { value: null };
-  const reach = p => { const x = Math.max(0, (p - .79) / .15); return 22 + 95 * x ** 1.25 + 900 * x ** 6 };
-  const when = d => { let a = .79, b = .96; for (let i = 0; i < 20; i++) { const m = (a + b) / 2; reach(m) < d ? a = m : b = m } return a };
+  // 불 켜기: 외벽은 불 꺼진 채 조립되고, 마지막에 아래층부터 창문마다 불이 들어온다
+  const now = { value: 0 }, dawn = y => .905 + .05 * clamp(y / 47);
+  const reach = p => { const x = Math.max(0, (p - .79) / .12); return 22 + 95 * x ** 1.25 + 900 * x ** 6 };
+  const when = d => { let a = .79, b = .92; for (let i = 0; i < 20; i++) { const m = (a + b) / 2; reach(m) < d ? a = m : b = m } return a };
   const photo = (mat, w, inst = true) => {
-    const wave = w === wG;
+    const wave = w === wG, pane = mat.userData.pane;
     mat.onBeforeCompile = s => {
-      Object.assign(s.uniforms, { phT: ph.t, phM: ph.m, phC: ph.c, phW: w, phR: front, phG: green, phK: mask });
-      s.vertexShader = (inst ? 'attribute mat4 fin;' : '') + 'uniform mat4 phM;uniform vec3 phC;varying vec4 vPh,vUp;varying vec2 vGr;varying float vFace,vSet,vFl;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-        ${inst ? '' : 'mat4 fin=modelMatrix;'}vec4 fw=fin*vec4(position,1.);vPh=phM*fw;vUp=phM*vec4(fw.x,fw.y+(fin[3].y<4.8?9.6:4.8),fw.z,1.);vGr=fw.xz;vFace=dot(normalize(mat3(fin)*normal),normalize(phC-fw.xyz));
+      Object.assign(s.uniforms, { phT: ph.t, phM: ph.m, phC: ph.c, phW: w, phR: front, phG: green, phK: mask, phP: now });
+      s.vertexShader = (inst ? 'attribute mat4 fin;attribute float lit;' : '') + 'uniform mat4 phM;uniform vec3 phC;varying vec4 vPh,vUp;varying vec2 vGr;varying vec3 vW;varying float vFace,vSet,vFl,vLit;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        ${inst ? '' : 'mat4 fin=modelMatrix;'}vec4 fw=fin*vec4(position,1.);vPh=phM*fw;vUp=phM*vec4(fw.x,fw.y+(fin[3].y<4.8?9.6:fin[3].y>14.4?8.:4.8),fw.z,1.);vGr=fw.xz;vW=fw.xyz;vLit=${inst ? 'lit' : '.9'};vFace=dot(normalize(mat3(fin)*normal),normalize(phC-fw.xyz));
         vSet=${inst ? 'length(instanceMatrix[3].xyz-fin[3].xyz)' : '0.'};vFl=${inst ? 'length(instanceMatrix[3].xz-fin[3].xz)' : '0.'};`);
-      s.fragmentShader = 'uniform sampler2D phT,phK;uniform float phW,phR;uniform vec2 phG;varying vec4 vPh,vUp;varying vec2 vGr;varying float vFace,vSet,vFl;\n' + s.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+      s.fragmentShader = 'uniform sampler2D phT,phK;uniform float phW,phR,phP;uniform vec2 phG;varying vec4 vPh,vUp;varying vec2 vGr;varying vec3 vW;varying float vFace,vSet,vFl,vLit;\n' + s.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
         vec2 pu=vPh.xy/vPh.w*.5+.5;float pin=step(0.,vPh.w)*step(0.,pu.x)*step(pu.x,1.)*step(0.,pu.y)*step(pu.y,1.);
         float pk=phW*pin*smoothstep(-.05,.02,vFace)*mix(1.,.6,smoothstep(0.,16.,vSet));
         ${wave ? 'pk*=smoothstep(0.,34.,phR-length(vGr));' : ''}
-        vec3 pc=texture2D(phT,pu).rgb;${w === wF ? 'vec2 pv=vUp.xy/vUp.w*.5+.5;pc=mix(pc,texture2D(phT,pv).rgb,dot(texture2D(phK,pu).rg,1.-phG));' : ''}
+        vec3 pc=texture2D(phT,pu).rgb;${w === wF ? 'vec2 pv=vUp.xy/vUp.w*.5+.5;pc=mix(pc,texture2D(phT,pv).rgb,dot(texture2D(phK,pu).rg,1.-phG)*(1.-step(14.9,vW.y)*step(vW.y,16.1)*step(3.6,vW.z)));' : ''}
+        ${w === wF && !pane ? `if(vW.y>14.9&&vW.y<15.66&&vW.x>-22.&&vW.x<30.&&vW.z>3.6&&vW.z<18.4){vec3 roof=vec3(.70,.62,.68);pc=mix(roof,pc,1.-smoothstep(.10,.22,distance(pc,roof)));}` : ''}
+        ${w === wF || wave ? `float on=smoothstep(vLit,vLit+${pane ? '.007' : '.03'},phP),lu=dot(pc,vec3(.3,.55,.15));
+        ${pane ? 'vec3 off=mix(vec3(.13,.12,.21),vec3(.25,.16,.27),clamp(vW.y/50.,0.,1.))+vec3(.27,.22,.30)*lu*lu;pc=mix(off,pc*(1.+.55*exp(-max(0.,phP-vLit)*110.)),on);'
+          : wave ? 'on=mix(on,1.,smoothstep(30.,75.,length(vGr)));pc=mix(mix(vec3(lu),pc,.45)*vec3(.62,.62,.86),pc,on);'
+          : 'pc=mix(mix(vec3(lu),pc,.6)*vec3(.74,.73,.93),pc,on);'}` : ''}
         gl_FragColor.rgb=mix(gl_FragColor.rgb,pc,pk);gl_FragColor.a=mix(gl_FragColor.a,1.,pk);
         gl_FragColor.rgb+=vec3(1.,.62,.32)*.28*smoothstep(0.,1.2,vFl)*exp(-vFl*.2);`);
     };
-    mat.customProgramCacheKey = () => 'photo' + inst + (wave ? 'w' : w === wF ? 'f' : '');
+    mat.customProgramCacheKey = () => 'photo' + inst + (wave ? 'w' : pane ? 'g' : w === wF ? 'f' : '');
     return mat;
   };
 
@@ -75,6 +82,7 @@ export function createScene(canvas, { small = false, look = 'a' } = {}) {
     const g = geo.clone(), fin = new Float32Array(items.length * 16);
     items.forEach((i, n) => X.compose(V.set(...i.p), Q.setFromEuler(E.set(0, i.r || 0, 0)), S.set(...i.s)).toArray(fin, n * 16));
     g.setAttribute('fin', new THREE.InstancedBufferAttribute(fin, 16));
+    g.setAttribute('lit', new THREE.InstancedBufferAttribute(Float32Array.from(items, i => i.lit ?? dawn(i.p[1])), 1));
     const m = new THREE.InstancedMesh(g, photo(mat, w), items.length);
     m.castShadow = shadow; m.receiveShadow = shadow; m.frustumCulled = false;
     items.forEach((i, n) => m.setColorAt(n, C(i.c || '#ffffff')));
@@ -91,6 +99,7 @@ export function createScene(canvas, { small = false, look = 'a' } = {}) {
       V.set(i.p[0] + f[0] * u, i.p[1] + f[1] * u, i.p[2] + f[2] * u);
       S.set(i.s[0] * e, i.s[1] * e, i.s[2] * e);
       if (i.grow) { S.set(i.s[0], Math.max(.0001, i.s[1] * k), i.s[2]); V.y = i.p[1] - i.s[1] / 2 + S.y / 2; if (!raw) S.set(0, 0, 0) }
+      if (i.roll) { S.x = i.s[0] * k; V.x = i.p[0] - i.s[0] / 2 + S.x / 2 } // 두루마리처럼 왼쪽부터 깔린다
       if (i.root) V.set(mix(i.root[0], i.p[0], k), mix(i.root[1], i.p[1], k), mix(i.root[2], i.p[2], k));
       Q.setFromEuler(E.set(0, i.r || 0, 0));
       g.m.setMatrixAt(n, X.compose(V, Q, S));
@@ -165,7 +174,7 @@ export function createScene(canvas, { small = false, look = 'a' } = {}) {
   group(box, new THREE.MeshBasicMaterial({ map: rt, transparent: true, toneMapped: false }), rooms, false, wL);
 
   // ---- 외장재: 유리, 층 띠, 세로 루버가 사방에서 날아와 붙는다 ----
-  const glass = [], band = [], fin = [], glow = [];
+  const glass = [], band = [], fin = [];
   const skin = (cx, cz, w, d, y0, fh, n, bay, t0, span) => {
     const sides = [[w, 0, 1, 0], [d, 1, 0, Math.PI / 2], [w, 0, -1, Math.PI], [d, -1, 0, -Math.PI / 2]], per = 2 * (w + d);
     let run = 0;
@@ -175,55 +184,52 @@ export function createScene(canvas, { small = false, look = 'a' } = {}) {
         const u = -len / 2 + (i + .5) * bw, x = cx + nx * off + (nz ? u * nz : 0), z = cz + nz * off - (nx ? u * nx : 0), y = y0 + f * fh;
         const a = t0, mv = { k: 'skin', nx, nz, fl: f + (n > 3 ? 3 : 0), at: (run + i * bw) / per };
         const gh = fh - 1.15;
-        glass.push({ p: [x + nx * .25, y + 1 + gh / 2, z + nz * .25], s: [bw - .12, gh, .14], r, t: [a, 1], ...mv, z: 0 });
+        glass.push({ p: [x + nx * .25, y + 1 + gh / 2, z + nz * .25], s: [bw - .12, gh, .14], r, t: [a, 1], ...mv, z: 0, lit: dawn(y) + rnd(0, .026) });
         band.push({ p: [x + nx * .45, y + .45, z + nz * .45], s: [bw + .02, 1.15, .75], r, t: [a, 1], ...mv, z: .006, c: '#f6f1ee' });
         fin.push({ p: [x + nx * .75 + (nz ? bw / 2 * nz : 0), y + fh / 2 + .4, z + nz * .75 - (nx ? bw / 2 * nx : 0)], s: [.2, fh, 1.05], r, t: [a, 1], ...mv, z: .012, c: '#d9a878' });
-        const lit = rnd() < .72; if (lit) glow.push({ p: [x + nx * .36, y + 1 + gh / 2, z + nz * .36], s: [bw - .3, gh - .15, 1], r, t: [.84 + rnd(0, .1), .95 + rnd(0, .05)], pop: 1, c: pick(['#ffcf8a', '#ffdca8', '#ffb765', '#ffe9c9', '#e9945a']) });
       }
       run += len;
     });
   };
   skin(0, 0, 64, 40, 0, PF, 3, 4, .5, .11);
   skin(TX, TZ, TW, TD, PH, TF, TN, 3.25, .52, .12);
-  const extra = [], warm = [];
+  const extra = [];
   // 옥상 난간, 기계실, 옥상 정원, 헬기장
   const E1 = (p, s, t, c, f = [0, 40, 0]) => extra.push({ p, s, t: [t, t + .05], f: f[2] || f[0] ? [Math.sign(f[0]) * 16, 0, Math.sign(f[2]) * 16] : [0, 14, 0], c });
   E1([TX, PH + TN * TF + .7, TZ], [TW + 1.6, 1.5, TD + 1.6], .73, '#f6f1ee');
   E1([TX - 14, PH + TN * TF + 3.2, TZ], [16, 4, 10], .75, '#d9a878');
   E1([0, PH + .5, 0], [65.6, 1.2, 41.6], .7, '#f6f1ee');
-  E1([4, PH + 1.2, 11], [50, .5, 13], .74, '#4d8f63');
+  extra.push({ p: [4, PH + 1.2, 11], s: [50, .5, 13], t: [.75, .82], roll: 1, c: '#4d8f63' });
   // 유리 로비와 입구 지붕
-  for (let i = 0; i < 9; i++) { const x = -10 + i * 2.5; glass.push({ p: [x, 6, 27], s: [2.35, 11.6, .14], t: [.66 + i * .005, .74 + i * .005], f: [0, 0, 16] }); fin.push({ p: [x + 1.25, 6, 27.3], s: [.18, 12, .7], t: [.67 + i * .005, .75 + i * .005], f: [0, 0, 18], c: '#d9a878' }); glow.push({ p: [x, 6, 27.1], s: [2.2, 11.2, 1], t: [.85, .95], pop: 1, c: '#ffd49a' }) }
-  for (const s of [-1, 1]) glass.push({ p: [s * 11.2, 6, 23.5], s: [.14, 11.6, 7], t: [.68, .76], f: [s * 14, 0, 0] });
+  for (let i = 0; i < 9; i++) { const x = -10 + i * 2.5; glass.push({ p: [x, 6, 27], s: [2.35, 11.6, .14], t: [.66 + i * .005, .74 + i * .005], f: [0, 0, 16], lit: .895 + Math.abs(i - 4) * .002 }); fin.push({ p: [x + 1.25, 6, 27.3], s: [.18, 12, .7], t: [.67 + i * .005, .75 + i * .005], f: [0, 0, 18], c: '#d9a878' }) }
+  for (const s of [-1, 1]) glass.push({ p: [s * 11.2, 6, 23.5], s: [.14, 11.6, 7], t: [.68, .76], f: [s * 14, 0, 0], lit: .904 });
   E1([0, 12.2, 23.6], [24.4, .7, 8.6], .71, '#f6f1ee');
   E1([0, 5.4, 32], [30, .55, 11], .73, '#f6f1ee', [0, 20, 40]);
   for (const x of [-13, 13]) E1([x, 2.6, 36], [.45, 5.2, .45], .72, '#d9a878');
-  warm.push({ p: [0, 5.08, 32], s: [28, .08, 9.6], t: [.86, .93], pop: 1, c: '#ffcf8f' });
   // 응급 입구
   E1([36.5, 5, 6], [9, .6, 16], .73, '#e8402e', [40, 10, 0]); for (const z of [-1, 13]) E1([40.3, 2.4, z], [.45, 4.8, .45], .72, '#f6f1ee');
-  warm.push({ p: [36.5, 4.66, 6], s: [8, .06, 15], t: [.86, .93], pop: 1, c: '#ff8f78' });
   group(box, M({ roughness: .6 }), band); group(box, M({ roughness: .38, metalness: .55, envMapIntensity: 1 }), fin); group(box, M({ roughness: .7 }), extra);
-  group(box, new THREE.MeshStandardMaterial({ color: '#8fb2e8', roughness: .06, metalness: .85, transparent: true, opacity: .62, envMapIntensity: 1.5 }), glass, false);
-  const glowMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: .93, side: THREE.DoubleSide });
-  group(new THREE.PlaneGeometry(1, 1), glowMat, glow, false); group(box, new THREE.MeshBasicMaterial(), warm, false, wL);
+  group(box, new THREE.MeshStandardMaterial({ userData: { pane: 1 }, color: '#8fb2e8', roughness: .06, metalness: .85, transparent: true, opacity: .62, envMapIntensity: 1.5 }), glass, false);
   const px = TX + 15, py = PH + TN * TF, discs = [{ p: [px, py + 2.6, TZ], s: [8.4, .7, 8.4], t: [.75, .82], f: [0, 14, 0], c: '#565a78' }];
   group(new THREE.CylinderGeometry(1, 1, 1, 48), M({}), discs);
-  const pad = [[-1.9, 0, .8, 5.4], [1.9, 0, .8, 5.4], [0, 0, 3.2, .8]].map(a => ({ p: [px + a[0], py + 3, TZ + a[1]], s: [a[2], .1, a[3]], t: [.8, .86], pop: 1, c: '#fff4e6' }));
+  const pad = [[-1.9, 0, .8, 5.4], [1.9, 0, .8, 5.4], [0, 0, 3.2, .8]].map(a => ({ p: [px + a[0], py + 3, TZ + a[1]], s: [a[2], .1, a[3]], t: [.79, .82], pop: 1, c: '#fff4e6' }));
   group(box, new THREE.MeshBasicMaterial(), pad, false);
-  group(new THREE.TorusGeometry(1, .03, 8, 64).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial(), [{ p: [px, py + 3, TZ], s: [7.2, 3, 7.2], t: [.8, .88], pop: 1, c: '#ffb765' }], false);
+  group(new THREE.TorusGeometry(1, .03, 8, 64).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial(), [{ p: [px, py + 3, TZ], s: [7.2, 3, 7.2], t: [.79, .83], pop: 1, c: '#ffb765' }], false);
 
   // ---- 주변: 나무, 도시 ----
+  // 실사 이미지를 만들 때와 같은 난수로 심어야 나무와 도시가 사진과 겹친다. 이 아래 rnd 호출 순서를 바꾸지 않는다
+  seed = 1318091672;
   const trunk = [], crown = [];
   const tree = (x, z, y = 0, k = rnd(.8, 1.35), t = when(Math.hypot(x, z)) + rnd(0, .008)) => {
     // 나무 한 그루는 줄기와 잎이 한 몸으로 밑동에서 자란다
-    const T = [t, t + .055], root = [x, y, z];
+    const T = [t, t + .045], root = [x, y, z];
     trunk.push({ p: [x, y + 1.6 * k, z], s: [.35 * k, 3.2 * k, .35 * k], t: T, pop: 1, root, c: '#6b4a3c' });
     for (let i = 0; i < 3; i++) crown.push({ p: [x + rnd(-.9, .9) * k, y + (3.7 + i * 1.05) * k, z + rnd(-.9, .9) * k], s: Array(3).fill((2.15 - i * .45) * k), r: rnd(0, 6), t: T, pop: 1, root, c: pick(['#3f7a4c', '#2f6644', '#578a4a', '#c06a35', '#cf8f35']) });
   };
   for (let x = -41; x <= 44; x += 7) if (Math.abs(x) > 15) { tree(x, 41); tree(x + 3, 35.5) }
   for (let x = -200; x < 200; x += 11) { if (Math.abs(x - 66) > 14 && Math.abs(x + 84) > 12) { tree(x, 74); if (Math.abs(x) > 52) tree(x, 47) } }
   for (let z = -45; z < 40; z += 9) { tree(-46 + rnd(-1, 1), z); tree(-72, z); tree(80, z) }
-  for (let x = -18; x < 28; x += 6) tree(x, 11 + rnd(-4, 4), PH + 1.3, rnd(.5, .75), .77 + (x + 18) * .0004);
+  for (let x = -18; x < 28; x += 6) tree(x, 11 + rnd(-4, 4), PH + 1.3, rnd(.5, .75), .768 + (x + 18) * .0009);
   group(new THREE.CylinderGeometry(.6, 1, 1, 6), M({}), trunk, true, wL);
   const leaf = group(new THREE.IcosahedronGeometry(1, 2), M({ roughness: .9 }), crown, true, wT);
 
@@ -232,7 +238,7 @@ export function createScene(canvas, { small = false, look = 'a' } = {}) {
   for (let y = 0; y < 16; y++) for (let x = 0; x < 8; x++) if (rnd() < .5) { cx.fillStyle = pick(['#ffc77d', '#ffdba6', '#d98a50', '#8fa6ff']); cx.fillRect(x * 16 + 4, y * 16 + 4, 8, 8) }
   const win = new THREE.CanvasTexture(cv); win.colorSpace = THREE.SRGBColorSpace;
   const city = [];
-  const block = (x, z, w, d, h) => { if (x > 25 && x < 70 && z < -60) h *= .66; /* 실사 이미지의 높이에 맞춘다 */ const t = when(Math.hypot(x, z)) + rnd(0, .012); city.push({ p: [x, h / 2 - .2, z], s: [w, h, d], t: [t, t + .045], grow: 1, c: pick(['#15172f', '#1b1a36', '#12142b', '#211c38']) }) };
+  const block = (x, z, w, d, h) => { const t = when(Math.hypot(x, z)) + rnd(0, .012); city.push({ p: [x, h / 2 - .2, z], s: [w, h, d], t: [t, t + .04], grow: 1, c: pick(['#15172f', '#1b1a36', '#12142b', '#211c38']) }) };
   for (let gx = -230; gx <= 230; gx += 27) for (let gz = -240; gz <= 40; gz += 27) {
     if (gx > -96 && gx < 82 && gz > -66 && gz < 52) continue;
     if (Math.abs(gx - 66) < 18 || Math.abs(gx + 84) < 16) continue;
@@ -262,10 +268,12 @@ export function createScene(canvas, { small = false, look = 'a' } = {}) {
 
   // ---- 화면 ----
   let W = 1, H = 1, tall = false;
-  const view = { land: { ref: 1.5, fov: 29, r: 176, y: 34, aim: [2, 19, 4] }, port: { ref: 2 / 3, fov: 40, r: 246, y: 52, aim: [3, 21, 4] } };
+  // sy: 실사 이미지의 바탕이 된 화면이 세로로 늘어나 있던 만큼. 이 값이 맞아야 3D와 실사가 겹친다
+  const view = { land: { sy: 1.0813, ref: 1.5, fov: 29, r: 176, y: 34, aim: [2, 19, 4] }, port: { sy: 1.0385, ref: 2 / 3, fov: 40, r: 246, y: 52, aim: [3, 21, 4] } };
   const END = .62, last = new THREE.PerspectiveCamera(), tex = {};
+  const stretch = (c, v) => { c.updateProjectionMatrix(); c.projectionMatrix.elements[5] *= v.sy; c.projectionMatrixInverse.copy(c.projectionMatrix).invert() };
   const usePhoto = v => {
-    last.fov = v.fov; last.aspect = v.ref; last.near = 2; last.far = 2600; last.updateProjectionMatrix();
+    last.fov = v.fov; last.aspect = v.ref; last.near = 2; last.far = 2600; stretch(last, v);
     last.position.set(Math.sin(END) * v.r, v.y, Math.cos(END) * v.r); last.lookAt(...v.aim); last.updateMatrixWorld();
     ph.m.value.multiplyMatrices(last.projectionMatrix, last.matrixWorldInverse); ph.c.value.copy(last.position);
     const url = `images/hero_${tall ? 'port' : 'land'}.webp`;
@@ -282,7 +290,7 @@ export function createScene(canvas, { small = false, look = 'a' } = {}) {
   const shade = [], treeMask = () => {
     const rt = new THREE.WebGLRenderTarget(512, tall ? 768 : 342), s2 = new THREE.Scene(), old = renderer.getRenderTarget();
     const m = new THREE.InstancedMesh(leaf.geometry, new THREE.MeshBasicMaterial({ toneMapped: false }), crown.length);
-    crown.forEach((i, n) => m.setMatrixAt(n, X.compose(V.set(...i.p), Q.identity(), S.set(...i.s).multiplyScalar(i.p[2] < 22 && i.p[1] < PH ? 0 : 1.45))));
+    crown.forEach((i, n) => m.setMatrixAt(n, X.compose(V.set(...i.p), Q.identity(), S.set(...i.s).multiplyScalar(i.p[2] < 22 && i.p[1] < PH ? 0 : i.p[1] > PH ? 1.5 : 1.3))));
     crown.forEach((i, n) => m.setColorAt(n, C(i.p[1] > PH ? '#00ff00' : '#ff0000')));
     m.frustumCulled = false; s2.add(m); s2.background = C('#000000');
     renderer.setRenderTarget(rt); renderer.render(s2, last); renderer.setRenderTarget(old); m.dispose(); return rt.texture;
@@ -293,24 +301,23 @@ export function createScene(canvas, { small = false, look = 'a' } = {}) {
     const v = tall ? view.port : view.land, a = W / H; camera.aspect = a;
     // 실사 이미지의 object-fit:cover와 같은 구도를 유지한다
     camera.fov = a <= v.ref ? v.fov : THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(v.fov / 2)) * v.ref / a));
-    camera.updateProjectionMatrix(); usePhoto(v);
+    stretch(camera, v); usePhoto(v);
   };
   const night = { top: C('#070b24'), mid: C('#1a2154'), low: C('#2a3270'), fog: C('#2a3270') }, dusk = { top: C('#241a5e'), mid: C('#6d2f86'), low: C('#f0703c'), fog: C('#f0703c') }, cool = C('#c9d2ff'), heat = C('#ff9558');
   const render = (p, sway = 0) => {
-    place(p);
+    place(p); now.value = p;
     const d = smooth(.45, 1, p), v = tall ? view.port : view.land;
     for (const k of ['top', 'mid', 'low']) sky[k].value.copy(night[k]).lerp(dusk[k], d);
     scene.fog.color.copy(night.fog).lerp(dusk.fog, d);
     scene.fog.near = mix(150, 230, d); scene.fog.far = mix(330, 620, d);
     sun.intensity = mix(1.7, 2.1, d); sun.color.copy(cool).lerp(heat, d); hemi.intensity = mix(.75, .42, d);
     grid.material.opacity = .55 * (1 - smooth(.68, .8, p)); grid.visible = p < .81;
-    lobby.intensity = 420 * smooth(.8, .92, p); cityMat.emissiveIntensity = 1.5 * smooth(.8, .88, p);
+    lobby.intensity = 420 * smooth(.895, .93, p); cityMat.emissiveIntensity = 1.5 * smooth(.83, .9, p);
     const on = ph.t.value?.ready ? 1 : 0;
-    wF.value = on * smooth(.5, .6, p); wT.value = on; wS.value = on * smooth(.94, .998, p); wL.value = on * smooth(.84, .95, p);
-    wG.value = on; front.value = p < .79 ? 0 : reach(p); green.value.set(smooth(.825, .89, p), smooth(.765, .805, p));
+    wF.value = on * smooth(.5, .6, p); wT.value = on; wS.value = on * smooth(.885, .95, p); wL.value = on * smooth(.78, .82, p);
+    wG.value = on; front.value = p < .79 ? 0 : reach(p); green.value.set(smooth(.825, .875, p), smooth(.81, .845, p));
     holoU.h.value = 50 * smooth(0, .13, p); holoU.o.value = 1 - smooth(.3, .5, p); holo.visible = p < .5;
-    dust.material.opacity = .55 * (1 - smooth(.85, .97, p));
-    glowMat.opacity = .93;
+    dust.material.opacity = .55 * (1 - smooth(.85, .92, p));
     renderer.toneMappingExposure = mix(1.05, 1.0, d);
     const e = smooth(-.08, .88, p), ang = mix(.2, END, e) + sway * .05, r = v.r * mix(.8, 1, e);
     camera.position.set(Math.sin(ang) * r, mix(66, v.y, e), Math.cos(ang) * r);
