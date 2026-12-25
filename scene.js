@@ -23,34 +23,38 @@ export function createScene(canvas, { small = false, look = 'a' } = {}) {
   // 실사 이미지를 마지막 카메라 자리에서 쏘아 조각마다 제자리 그림을 입힌다.
   // 조각이 다 붙고 카메라가 멈추면 3D 화면이 실사 이미지와 같아진다.
   const ph = { t: { value: null }, m: { value: new THREE.Matrix4() }, c: { value: new THREE.Vector3() } };
-  const wT = { value: 0 }, wF = { value: 0 }, wS = { value: 0 }, wL = { value: 0 }, wG = { value: 0 };
+  const wT = { value: 0 }, wF = { value: 0 }, wS = { value: 0 }, wK = { value: 0 }, wL = { value: 0 }, wG = { value: 0 };
   // 조경은 건물에서 바깥으로 퍼진다. front는 그 물결이 닿은 거리, green은 나무가 자란 정도
   const front = { value: 0 }, green = { value: new THREE.Vector2() }, mask = { value: null };
   // 불 켜기: 외벽은 불 꺼진 채 조립되고, 마지막에 아래층부터 창문마다 불이 들어온다
-  const now = { value: 0 }, dawn = y => .905 + .05 * clamp(y / 47);
+  const now = { value: 0 }, dawn = y => .893 + .042 * clamp(y / 47);
+  // 점등 순서: 도시까지 어두워짐(dim) → 병원에 아래층부터 불(scan) → 옥상에서 빛줄기 → 빛이 바닥을 타고 도시로 번짐(spread)
+  const dim = { value: 0 }, spread = { value: 0 }, scan = { value: new THREE.Vector2() }, crest = { value: 0 }, skyDim = { value: 0 };
   const reach = p => { const x = Math.max(0, (p - .79) / .12); return 22 + 95 * x ** 1.25 + 900 * x ** 6 };
   const when = d => { let a = .79, b = .92; for (let i = 0; i < 20; i++) { const m = (a + b) / 2; reach(m) < d ? a = m : b = m } return a };
   const photo = (mat, w, inst = true) => {
-    const wave = w === wG, pane = mat.userData.pane;
+    const wave = w === wG, town = w === wS, pane = mat.userData.pane;
     mat.onBeforeCompile = s => {
-      Object.assign(s.uniforms, { phT: ph.t, phM: ph.m, phC: ph.c, phW: w, phR: front, phG: green, phK: mask, phP: now });
+      Object.assign(s.uniforms, { phT: ph.t, phM: ph.m, phC: ph.c, phW: w, phR: front, phG: green, phK: mask, phP: now, phD: dim, phL: spread, phS: scan, phE: crest, phN: skyDim });
       s.vertexShader = (inst ? 'attribute mat4 fin;attribute float lit;' : '') + 'uniform mat4 phM;uniform vec3 phC;varying vec4 vPh,vUp;varying vec2 vGr;varying vec3 vW;varying float vFace,vSet,vFl,vLit;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         ${inst ? '' : 'mat4 fin=modelMatrix;'}vec4 fw=fin*vec4(position,1.);vPh=phM*fw;vUp=phM*vec4(fw.x,fw.y+(fin[3].y<4.8?9.6:fin[3].y>14.4?8.:4.8),fw.z,1.);vGr=fw.xz;vW=fw.xyz;vLit=${inst ? 'lit' : '.9'};vFace=dot(normalize(mat3(fin)*normal),normalize(phC-fw.xyz));
         vSet=${inst ? 'length(instanceMatrix[3].xyz-fin[3].xyz)' : '0.'};vFl=${inst ? 'length(instanceMatrix[3].xz-fin[3].xz)' : '0.'};`);
-      s.fragmentShader = 'uniform sampler2D phT,phK;uniform float phW,phR,phP;uniform vec2 phG;varying vec4 vPh,vUp;varying vec2 vGr;varying vec3 vW;varying float vFace,vSet,vFl,vLit;\n' + s.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+      s.fragmentShader = 'uniform sampler2D phT,phK;uniform float phW,phR,phP,phD,phL,phE,phN;uniform vec2 phG,phS;varying vec4 vPh,vUp;varying vec2 vGr;varying vec3 vW;varying float vFace,vSet,vFl,vLit;\n' + s.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
         vec2 pu=vPh.xy/vPh.w*.5+.5;float pin=step(0.,vPh.w)*step(0.,pu.x)*step(pu.x,1.)*step(0.,pu.y)*step(pu.y,1.);
         float pk=phW*pin*smoothstep(-.05,.02,vFace)*mix(1.,.6,smoothstep(0.,16.,vSet));
         ${wave ? 'pk*=smoothstep(0.,34.,phR-length(vGr));' : ''}
         vec3 pc=texture2D(phT,pu).rgb;${w === wF ? 'vec2 pv=vUp.xy/vUp.w*.5+.5;pc=mix(pc,texture2D(phT,pv).rgb,dot(texture2D(phK,pu).rg,1.-phG)*(1.-step(14.9,vW.y)*step(vW.y,16.1)*step(3.6,vW.z)));' : ''}
         ${w === wF && !pane ? `if(vW.y>14.9&&vW.y<15.66&&vW.x>-22.&&vW.x<30.&&vW.z>3.6&&vW.z<18.4){vec3 roof=vec3(.70,.62,.68);pc=mix(roof,pc,1.-smoothstep(.10,.22,distance(pc,roof)));}` : ''}
+        ${w === wF ? '' : `float gd=length(vGr)+vW.y*.5,rip=max(smoothstep(0.,16.,phL-gd),smoothstep(230.,420.,gd)*(1.-phN));`}
         ${w === wF || wave ? `float on=smoothstep(vLit,vLit+${pane ? '.007' : '.03'},phP),lu=dot(pc,vec3(.3,.55,.15));
-        ${pane ? 'vec3 off=mix(vec3(.13,.12,.21),vec3(.25,.16,.27),clamp(vW.y/50.,0.,1.))+vec3(.27,.22,.30)*lu*lu;pc=mix(off,pc*(1.+.55*exp(-max(0.,phP-vLit)*110.)),on);'
-          : wave ? 'on=mix(on,1.,smoothstep(30.,75.,length(vGr)));pc=mix(mix(vec3(lu),pc,.45)*vec3(.62,.62,.86),pc,on);'
-          : 'pc=mix(mix(vec3(lu),pc,.6)*vec3(.74,.73,.93),pc,on);'}` : ''}
+        ${pane ? 'vec3 off=mix(vec3(.13,.12,.21),vec3(.25,.16,.27),clamp(vW.y/50.,0.,1.))+vec3(.27,.22,.30)*lu*lu;pc=mix(off,pc*(1.+.55*exp(-max(0.,phP-vLit)*110.))+vec3(1.,.74,.42)*.75*exp(-max(0.,phP-vLit)*85.),on);'
+          : wave ? 'on=max(on*(1.-smoothstep(26.,60.,length(vGr))),rip);pc=mix(pc,mix(mix(vec3(lu),pc,.4)*vec3(.40,.42,.68),pc,on),phD);'
+          : 'pc=mix(mix(vec3(lu),pc,.6)*vec3(.74,.73,.93),pc,on);'}` : `float lu=dot(pc,vec3(.3,.55,.15));pc=mix(pc,mix(${town ? 'vec3(.022,.022,.07)+lu/(1.+4.*lu)*vec3(.62,.58,.88)' : 'mix(vec3(lu),pc,.6)*vec3(.42,.42,.62)'},pc,rip),phD);`}
         gl_FragColor.rgb=mix(gl_FragColor.rgb,pc,pk);gl_FragColor.a=mix(gl_FragColor.a,1.,pk);
-        gl_FragColor.rgb+=vec3(1.,.62,.32)*.28*smoothstep(0.,1.2,vFl)*exp(-vFl*.2);`);
+        gl_FragColor.rgb+=vec3(1.,.62,.32)*.28*smoothstep(0.,1.2,vFl)*exp(-vFl*.2);
+        ${w === wF ? 'gl_FragColor.rgb+=vec3(1.,.70,.38)*phS.y*exp(-abs(vW.y-phS.x)*.55);' : 'gl_FragColor.rgb+=(gl_FragColor.rgb*vec3(1.5,1.15,.7)+vec3(.13,.07,.02))*phE*exp(-abs(phL-gd-14.)*.055);'}`);
     };
-    mat.customProgramCacheKey = () => 'photo' + inst + (wave ? 'w' : pane ? 'g' : w === wF ? 'f' : '');
+    mat.customProgramCacheKey = () => 'photo' + inst + (wave ? 'w' : town ? 'c' : pane ? 'g' : w === wF ? 'f' : '');
     return mat;
   };
 
@@ -60,9 +64,9 @@ export function createScene(canvas, { small = false, look = 'a' } = {}) {
     top: { value: C('#070b24') }, mid: { value: C('#1a2154') }, low: { value: C('#2a3270') }
   };
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(1150, 32, 24), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { ...sky, phT: ph.t, phM: ph.m, phW: wS },
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { ...sky, phT: ph.t, phM: ph.m, phW: wK, phN: skyDim },
     vertexShader: 'varying vec3 d;varying vec4 q;uniform mat4 phM;void main(){d=normalize(position);q=phM*modelMatrix*vec4(position,1.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'varying vec3 d;varying vec4 q;uniform sampler2D phT;uniform float phW;uniform vec3 top,mid,low;void main(){float y=clamp(normalize(d).y,0.,1.);vec3 c=mix(low,mid,smoothstep(0.,.16,y));c=mix(c,top,smoothstep(.1,.55,y));gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\nvec2 u=q.xy/q.w*.5+.5;float k=phW*step(0.,q.w)*step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.);gl_FragColor.rgb=mix(gl_FragColor.rgb,texture2D(phT,u).rgb,k);}'
+    fragmentShader: 'varying vec3 d;varying vec4 q;uniform sampler2D phT;uniform float phW,phN;uniform vec3 top,mid,low;void main(){float y=clamp(normalize(d).y,0.,1.);vec3 c=mix(low,mid,smoothstep(0.,.16,y));c=mix(c,top,smoothstep(.1,.55,y));gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\nvec2 u=q.xy/q.w*.5+.5;float k=phW*step(0.,q.w)*step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.);gl_FragColor.rgb=mix(gl_FragColor.rgb,texture2D(phT,u).rgb,k);gl_FragColor.rgb*=mix(vec3(1.),vec3(.50,.50,.68),phN);}'
   })));
 
   const sun = new THREE.DirectionalLight('#ffd2ad', 3);
@@ -185,7 +189,7 @@ export function createScene(canvas, { small = false, look = 'a' } = {}) {
         const u = -len / 2 + (i + .5) * bw, x = cx + nx * off + (nz ? u * nz : 0), z = cz + nz * off - (nx ? u * nx : 0), y = y0 + f * fh;
         const a = t0, mv = { k: 'skin', nx, nz, fl: f + (n > 3 ? 3 : 0), at: (run + i * bw) / per };
         const gh = fh - 1.15;
-        glass.push({ p: [x + nx * .25, y + 1 + gh / 2, z + nz * .25], s: [bw - .12, gh, .14], r, t: [a, 1], ...mv, z: 0, lit: dawn(y) + rnd(0, .026) });
+        glass.push({ p: [x + nx * .25, y + 1 + gh / 2, z + nz * .25], s: [bw - .12, gh, .14], r, t: [a, 1], ...mv, z: 0, lit: dawn(y) + rnd(0, .014) });
         band.push({ p: [x + nx * .45, y + .45, z + nz * .45], s: [bw + .02, 1.15, .75], r, t: [a, 1], ...mv, z: .006, c: '#f6f1ee' });
         fin.push({ p: [x + nx * .75 + (nz ? bw / 2 * nz : 0), y + fh / 2 + .4, z + nz * .75 - (nx ? bw / 2 * nx : 0)], s: [.2, fh, 1.05], r, t: [a, 1], ...mv, z: .012, c: '#d9a878' });
       }
@@ -202,8 +206,8 @@ export function createScene(canvas, { small = false, look = 'a' } = {}) {
   E1([0, PH + .5, 0], [65.6, 1.2, 41.6], .7, '#f6f1ee');
   extra.push({ p: [4, PH + 1.2, 11], s: [50, .5, 13], t: [.75, .82], roll: 1, c: '#4d8f63' });
   // 유리 로비와 입구 지붕
-  for (let i = 0; i < 9; i++) { const x = -10 + i * 2.5; glass.push({ p: [x, 6, 27], s: [2.35, 11.6, .14], t: [.66 + i * .005, .74 + i * .005], f: [0, 0, 16], lit: .895 + Math.abs(i - 4) * .002 }); fin.push({ p: [x + 1.25, 6, 27.3], s: [.18, 12, .7], t: [.67 + i * .005, .75 + i * .005], f: [0, 0, 18], c: '#d9a878' }) }
-  for (const s of [-1, 1]) glass.push({ p: [s * 11.2, 6, 23.5], s: [.14, 11.6, 7], t: [.68, .76], f: [s * 14, 0, 0], lit: .904 });
+  for (let i = 0; i < 9; i++) { const x = -10 + i * 2.5; glass.push({ p: [x, 6, 27], s: [2.35, 11.6, .14], t: [.66 + i * .005, .74 + i * .005], f: [0, 0, 16], lit: .884 + Math.abs(i - 4) * .0015 }); fin.push({ p: [x + 1.25, 6, 27.3], s: [.18, 12, .7], t: [.67 + i * .005, .75 + i * .005], f: [0, 0, 18], c: '#d9a878' }) }
+  for (const s of [-1, 1]) glass.push({ p: [s * 11.2, 6, 23.5], s: [.14, 11.6, 7], t: [.68, .76], f: [s * 14, 0, 0], lit: .891 });
   E1([0, 12.2, 23.6], [24.4, .7, 8.6], .71, '#f6f1ee');
   E1([0, 5.4, 32], [30, .55, 11], .73, '#f6f1ee', [0, 20, 40]);
   for (const x of [-13, 13]) E1([x, 2.6, 36], [.45, 5.2, .45], .72, '#d9a878');
@@ -267,6 +271,44 @@ export function createScene(canvas, { small = false, look = 'a' } = {}) {
   }));
   holo.frustumCulled = false; scene.add(holo);
 
+  // ---- 점등 연출: 끝나면 모두 사라져 실사 이미지와 같아진다 ----
+  const fx = new THREE.Group(), fxU = { p: now, px: { value: 1 }, o: { value: 1 }, fan: { value: 0 }, beam: { value: 0 }, L: spread, road: { value: 0 }, wide: { value: 1 } };
+  const add = (o, attrs, vertexShader, fragmentShader) => {
+    const g = o.geometry; for (const k in attrs) g.setAttribute(k, new THREE.Float32BufferAttribute(attrs[k][1], attrs[k][0]));
+    o.material = new THREE.ShaderMaterial({ uniforms: fxU, vertexShader, fragmentShader, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    o.frustumCulled = false; fx.add(o);
+  };
+  // 창마다 불이 켜지는 순간 번지는 빛
+  const gp = [], gl = []; glass.forEach(i => { const r = i.r || 0; gp.push(i.p[0] + Math.sin(r) * 2, i.p[1], i.p[2] + Math.cos(r) * 2); gl.push(i.lit) });
+  add(new THREE.Points(new THREE.BufferGeometry()), { position: [3, gp], lit: [1, gl] },
+    'attribute float lit;uniform float p,px,o;varying float a;void main(){float t=p-lit;a=step(0.,t)*o*(.07+.75*exp(-t*75.));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=a>0.?px*(7.+9.*exp(-t*75.))/gl_Position.w:0.;if(a<=0.)gl_Position=vec4(2.,2.,2.,1.);}',
+    'varying float a;void main(){float d=length(gl_PointCoord-.5)*2.,g=max(0.,1.-d);gl_FragColor=vec4(mix(vec3(1.,.55,.2),vec3(1.,.9,.7),g*g),a*g*g);}');
+  // 금빛 입자: 불이 옥상에 닿을 때 솟아오른다. 난수는 따로 써서 나무와 도시 자리를 바꾸지 않는다
+  const hs = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v) }, sp = [], sv = [];
+  for (let i = 0; i < (small ? 260 : 520); i++) { const a = hs(i) * 6.283, r = 5 + 22 * hs(i + .3); sp.push(TX + (hs(i + .1) - .5) * TW, PH + TN * TF + 1.5, TZ + (hs(i + .2) - .5) * TD); sv.push(Math.cos(a) * r, 10 + 34 * hs(i + .4), Math.sin(a) * r, hs(i + .5)) }
+  add(new THREE.Points(new THREE.BufferGeometry()), { position: [3, sp], v: [4, sv] },
+    'attribute vec4 v;uniform float p,px,o;varying float a;void main(){float t=(p-.932-v.w*.012)/.05;float k=1.-exp(-2.6*max(t,0.));vec3 q=position+v.xyz*k;q.y-=9.*t*t;a=step(0.,t)*o*clamp(1.35-t,0.,1.)*(.55+.45*sin(t*26.+v.w*40.));gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);gl_PointSize=max(2.,px*(.28+.5*v.w)/gl_Position.w);if(t<=0.)gl_Position=vec4(2.,2.,2.,1.);}',
+    'varying float a;void main(){float g=max(0.,1.-length(gl_PointCoord-.5)*2.);gl_FragColor=vec4(mix(vec3(1.,.5,.12),vec3(1.,.84,.5),g),a*min(1.,g*1.8));}');
+  // 옥상에서 부채꼴로 펼쳐지는 빛줄기
+  const bp = [], ba = [], bi = [], NB = 9;
+  for (let i = 0; i < NB; i++) { const k = i / (NB - 1) * 2 - 1; for (const [x, y] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { bp.push(TX + k * TW * .46, PH + TN * TF + 1.6, TZ); ba.push(x, y, k, hs(i + 9)) } const n = i * 4; bi.push(n, n + 1, n + 2, n, n + 2, n + 3) }
+  const bg = new THREE.BufferGeometry(); bg.setIndex(bi);
+  add(new THREE.Mesh(bg), { position: [3, bp], b: [4, ba] },
+    'attribute vec4 b;uniform float fan,wide;varying vec2 q;varying float k;void main(){float a=b.z*(.12+wide*fan)+sin(fan*5.+b.w*6.)*.07;vec3 D=normalize(vec3(sin(a),cos(a),-.12+.24*b.w)),s=normalize(cross(D,cameraPosition-position));q=b.xy;k=.7+.3*b.w;gl_Position=projectionMatrix*viewMatrix*vec4(position+D*b.y*105.*min(1.,fan*3.)+s*b.x*(.7+b.y*6.5),1.);}',
+    'uniform float beam;varying vec2 q;varying float k;void main(){float e=1.-q.x*q.x;gl_FragColor=vec4(mix(vec3(1.,.86,.62),vec3(1.,.62,.55),q.y),beam*k*e*e*pow(1.-q.y,1.6));}');
+  // 도로를 달리는 차의 불빛 궤적
+  const rp = [], ra = [], ri = [];
+  [[0, 56, 1, 0, 1], [0, 57.8, 1, .4, 1], [0, 62.4, -1, .2, 0], [0, 64.2, -1, .7, 0], [62.6, 0, 1, .1, 1], [69.4, 0, -1, .6, 0]].forEach(([x, z, d, o, c], i) => {
+    const cross = i > 3, n = i * 4;
+    for (const [u, w] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { rp.push(cross ? x + w * .5 : u * 200, .35, cross ? u * 200 : z + w * .5); ra.push(u * d * 200, w, o, c) }
+    ri.push(n, n + 1, n + 2, n, n + 2, n + 3);
+  });
+  const rgeo = new THREE.BufferGeometry(); rgeo.setIndex(ri);
+  add(new THREE.Mesh(rgeo), { position: [3, rp], b: [4, ra] },
+    'attribute vec4 b;varying vec4 q;varying float r;void main(){q=b;r=length(position.xz);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    'uniform float p,L,road;varying vec4 q;varying float r;void main(){float s=fract(q.x/95.+q.z-(p-.93)*32.);float h=pow(s,7.)*smoothstep(1.,.985,s);gl_FragColor=vec4(q.w>.5?vec3(1.,.86,.6):vec3(1.,.2,.12),road*h*(1.-q.y*q.y)*smoothstep(0.,20.,L-r));}');
+  scene.add(fx);
+
   // ---- 화면 ----
   let W = 1, H = 1, tall = false;
   // sy: 실사 이미지의 바탕이 된 화면이 세로로 늘어나 있던 만큼. 이 값이 맞아야 3D와 실사가 겹친다
@@ -313,9 +355,15 @@ export function createScene(canvas, { small = false, look = 'a' } = {}) {
     scene.fog.near = mix(150, 230, d); scene.fog.far = mix(330, 620, d);
     sun.intensity = mix(1.7, 2.1, d); sun.color.copy(cool).lerp(heat, d); hemi.intensity = mix(.75, .42, d);
     grid.material.opacity = .55 * (1 - smooth(.68, .8, p)); grid.visible = p < .81;
-    lobby.intensity = 420 * smooth(.895, .93, p); cityMat.emissiveIntensity = 1.5 * smooth(.83, .9, p);
-    const on = ph.t.value?.ready ? 1 : 0;
-    wF.value = on * smooth(.5, .6, p); wT.value = on; wS.value = on * smooth(.885, .95, p); wL.value = on * smooth(.78, .82, p);
+    const on = ph.t.value?.ready ? 1 : 0, end = 1 - smooth(.975, 1, p);
+    lobby.intensity = 420 * smooth(.884, .91, p); cityMat.emissiveIntensity = on ? 0 : 1.5 * smooth(.94, .98, p);
+    dim.value = smooth(.825, .88, p); skyDim.value = dim.value * (1 - smooth(.935, .98, p)); scene.fog.color.multiplyScalar(1 - .74 * skyDim.value);
+    const go = clamp((p - .937) / .043); spread.value = go <= 0 ? -60 : 560 * go ** 1.7; crest.value = Math.sin(Math.PI * go) ** .6 * .8;
+    scan.value.set((p - .893) / .042 * 47, .85 * smooth(.888, .897, p) * (1 - smooth(.936, .946, p)));
+    fxU.o.value = end; fxU.px.value = H * renderer.getPixelRatio() * camera.projectionMatrix.elements[5] / 2;
+    fxU.fan.value = smooth(.928, .985, p); fxU.beam.value = .62 * smooth(.928, .94, p) * (1 - smooth(.962, .996, p)); fxU.road.value = end; fxU.wide.value = tall ? .95 : 1.3;
+    fx.visible = p > .88 && p < 1;
+    wF.value = on * smooth(.5, .6, p); wT.value = on; wS.value = on * smooth(.85, .9, p); wK.value = on * smooth(.895, .935, p); wL.value = on * smooth(.78, .82, p);
     wG.value = on; front.value = p < .79 ? 0 : reach(p); green.value.set(smooth(.825, .875, p), smooth(.81, .845, p));
     holoU.h.value = 50 * smooth(0, .13, p); holoU.o.value = 1 - smooth(.3, .5, p); holo.visible = p < .5;
     dust.material.opacity = .55 * (1 - smooth(.85, .92, p));
