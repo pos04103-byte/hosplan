@@ -270,14 +270,14 @@ export function createScene(canvas, { small = false, look = 'a' } = {}) {
   // ---- 화면 ----
   let W = 1, H = 1, tall = false;
   // sy: 실사 이미지의 바탕이 된 화면이 세로로 늘어나 있던 만큼. 이 값이 맞아야 3D와 실사가 겹친다
-  const view = { land: { sy: 1.0813, ref: 1.5, fov: 29, r: 176, y: 34, aim: [2, 19, 4] }, port: { sy: 1.0385, ref: 2 / 3, fov: 40, r: 246, y: 52, aim: [3, 21, 4] } };
+  const view = { land: { sy: 1.0813, ref: 2458 / 1024, fov: 29, r: 176, y: 34, aim: [2, 19, 4] }, port: { sy: 1.0385, ref: 2 / 3, fov: 40, r: 246, y: 52, aim: [3, 21, 4] } };
   const END = .62, last = new THREE.PerspectiveCamera(), tex = {};
   const stretch = (c, v) => { c.updateProjectionMatrix(); c.projectionMatrix.elements[5] *= v.sy; c.projectionMatrixInverse.copy(c.projectionMatrix).invert() };
   const usePhoto = v => {
     last.fov = v.fov; last.aspect = v.ref; last.near = 2; last.far = 2600; stretch(last, v);
     last.position.set(Math.sin(END) * v.r, v.y, Math.cos(END) * v.r); last.lookAt(...v.aim); last.updateMatrixWorld();
     ph.m.value.multiplyMatrices(last.projectionMatrix, last.matrixWorldInverse); ph.c.value.copy(last.position);
-    const url = `images/hero_${tall ? 'port' : 'land'}.webp`;
+    const url = `images/hero_${tall ? 'port' : 'wide'}.webp`;
     tex[url] ||= loadPhoto(url);
     ph.t.value = tex[url]; mask.value = shade[tall ? 1 : 0] ||= treeMask();
   };
@@ -289,7 +289,7 @@ export function createScene(canvas, { small = false, look = 'a' } = {}) {
   };
   // 실사 이미지에서 나무가 가리는 자리. 나무가 자라기 전에는 그 벽에 위층 그림을 빌려 입힌다
   const shade = [], treeMask = () => {
-    const rt = new THREE.WebGLRenderTarget(512, tall ? 768 : 342), s2 = new THREE.Scene(), old = renderer.getRenderTarget();
+    const rt = new THREE.WebGLRenderTarget(tall ? 512 : 820, tall ? 768 : 342), s2 = new THREE.Scene(), old = renderer.getRenderTarget();
     const m = new THREE.InstancedMesh(leaf.geometry, new THREE.MeshBasicMaterial({ toneMapped: false }), crown.length);
     crown.forEach((i, n) => m.setMatrixAt(n, X.compose(V.set(...i.p), Q.identity(), S.set(...i.s).multiplyScalar(i.p[2] < 22 && i.p[1] < PH ? 0 : i.p[1] > PH ? 1.5 : 1.3))));
     crown.forEach((i, n) => m.setColorAt(n, C(i.p[1] > PH ? '#00ff00' : '#ff0000')));
