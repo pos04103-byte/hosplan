@@ -383,7 +383,7 @@ const scr=$('scr'),flow=$('flow'),li=[...flow.children];
 const mark=(i,f)=>li.forEach((b,k)=>{b.setAttribute('aria-current',k===i);b.style.setProperty('--f',k<i?1:k===i?f.toFixed(3):0)});
 const watch=(el,fn)=>new IntersectionObserver(e=>fn(e[0].isIntersecting),{threshold:.3}).observe(el);
 const PAN={
- cond:()=>`<div class="pan cond"><h4>입력 조건</h4>${[['대상 층','2층'],['응급 병상','24병상'],['촬영실','6실'],['채혈석','8석'],['수술실','6실'],['복도 폭','2,700mm']].map((r,n)=>`<div class="fld q q0" style="--n:${n}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<div class="run">조립하기</div></div>`,
+ cond:()=>`<div class="pan cond"><h4>입력 조건</h4>${[['대상 층','1층'],['응급 병상','24병상'],['촬영실','6실'],['채혈석','8석'],['수술실','6실'],['복도 폭','2,700mm']].map((r,n)=>`<div class="fld q q0" style="--n:${n}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<div class="run">조립하기</div></div>`,
  chk:()=>`<div class="pan chk"><h4>검토표</h4><div>${[['가구 간섭','확인 완료'],['문 여닫힘','확인 완료'],['복도 폭','확인 완료'],['침대 이송','확인 완료'],['간호 시야','검토 필요']].map((r,n)=>`<div class="chkr q q3${n===4?' w':''}" style="--n:${n+1}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>${['DWG 배치 평면도','DWG 동선도','CSV 검토표'].map((r,n)=>`<div class="file q q4" style="--n:${n}"><i>${r.slice(0,3)}</i>${r.slice(4)}</div>`).join('')}</div>`,
  cad:()=>{const Z=[['응급부',2,2,34,28,'#ef3b28',5],['영상의학과',40,2,34,24,'#4b82ff',4],['진단검사의학과',78,2,20,24,'#b566e0',3],['외래진료부',2,34,34,26,'#f2a90f',5],['코어',40,30,20,12,'#8f9bc4',0],['로비',40,46,20,14,'#d9c7a6',0],['수술부',64,30,34,30,'#16b592',4]];
   let z='',t='',w='',n=0;
@@ -432,7 +432,7 @@ const toP=u=>{const i=Math.max(0,Math.min(4,Math.floor(u*5))),t=u*5-i,t2=t*t,t3=
 const pace=u=>{const k=Math.min(1,Math.max(0,(u-.74)/.1));return 1-.42*k*k*(3-2*k)};
 let u=.1,goal=1,speed=1/13,sc,busy=false,last=0,seen=true,slow=0,n=0,ratio=1;
 // 조닝 단계에서 색칠된 층마다 부서 이름을 붙인다. 이름표는 3D 건물의 그 자리를 따라다닌다
-const TAG=[['수술부','#1fdcae',-6,12,20,.4],['응급부','#ff5340',32,12,6,.42],['진단검사의학과','#c46bff',9,7.2,20,.4],['영상의학과','#4b8dff',32,3.6,6,.4],['병동부','#ffb43a',2,33,-1,.5]];
+const TAG=[['수술부','#1fdcae',-7,13.2,20,.4],['중환자부','#ff7ab6',32,12,6,.42],['진단검사의학과','#c46bff',-3,7.2,20,.4],['영상의학과','#4b8dff',19,7.2,20,.4],['응급부','#ff5340',32,2.4,6,.38],['병동부','#ffb43a',2,33,-1,.5]];
 $('tags').innerHTML=TAG.map(t=>`<span style="--c:${t[1]}">${t[0]}</span>`).join('');
 const cut=v=>Math.min(1,Math.max(0,v)),tag=p=>{const on=p>.39&&p<.6;$('tags').hidden=!on;if(on)[...$('tags').children].forEach((e,i)=>{const t=TAG[i],[x,y]=sc.at(t[2],t[3],t[4]),w=e.offsetWidth,W=hero.clientWidth;e.style.opacity=cut((p-t[5])/.03)*cut((.59-p)/.03);e.style.transform=`translate(${Math.max(8,Math.min(W-w-8,x-w/2))}px,${y}px) translateY(-50%)`})};
 const label=()=>{scrub.value=u*1000;scrub.style.setProperty('--p',u*100+'%');const i=Math.min(4,Math.floor(u*5));btn.forEach((b,k)=>b.setAttribute('aria-current',k===i));scrub.setAttribute('aria-valuetext',STEP[i][1])};
@@ -450,7 +450,7 @@ btn.forEach((b,i)=>b.onclick=()=>{u=Math.max(0,i/5-.001);goal=i===4?1:(i+1)/5-.0
 $('replay').onclick=()=>{u=0;goal=1;speed=1/13;rest=0;hero.classList.remove('done');label();wake()};
 const finish=()=>{u=goal=1;label();hero.classList.add('done')};
 if(still){finish();$('replay').hidden=true}
-try{const{createScene}=await import('./scene.js?v=6222e8c1');sc=createScene($('stage'),{small:innerWidth<821,look:window.SITE?.look||'a'});full=sc.renderer.getPixelRatio();sc.render(toP(u));await Promise.race([sc.ready(),new Promise(r=>setTimeout(r,2500))]);
+try{const{createScene}=await import('./scene.js?v=855c4b3b');sc=createScene($('stage'),{small:innerWidth<821,look:window.SITE?.look||'a'});full=sc.renderer.getPixelRatio();sc.render(toP(u));await Promise.race([sc.ready(),new Promise(r=>setTimeout(r,2500))]);
  new ResizeObserver(()=>{sc.resize();rest=0;wake()}).observe(hero);
  new IntersectionObserver(e=>{seen=e[0].isIntersecting;wake()}).observe(hero);wake();
 }catch(e){console.warn(e);finish();$('replay').hidden=true}

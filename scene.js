@@ -151,8 +151,9 @@ export function createScene(canvas, { small = false, look = 'a' } = {}) {
   group(box, M({ roughness: .85 }), frame, true, wL);
 
   // ---- 부서: 색으로 구분한 방들이 층 안으로 들어간다 ----
-  const rooms = [], dep = { ward: '#ffb43a', er: '#ff5340', img: '#4b8dff', op: '#1fdcae', lab: '#c46bff' };
-  const plan = [['er', 'er', 'img', 'img'], ['op', 'op', 'lab', 'img'], ['lab', 'op', 'op', 'er']];
+  const rooms = [], dep = { ward: '#ffb43a', er: '#ff5340', img: '#4b8dff', op: '#1fdcae', lab: '#c46bff', icu: '#ff7ab6' };
+  // 1층부터. 응급부는 응급 입구 지붕이 있는 1층 오른쪽, 영상의학과는 그 옆과 위, 3층은 수술부와 중환자부를 붙인다
+  const plan = [['img', 'img', 'er', 'er'], ['lab', 'lab', 'img', 'img'], ['op', 'op', 'icu', 'icu']];
   plan.forEach((row, f) => row.forEach((d, q) => {
     for (let i = 0; i < 3; i++) for (const z of [-14, -6, 6, 14]) {
       const s = z > 0 ? 1 : -1, a = .32 + f * .035 + q * .012 + i * .006;
