@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>HOSPLAN 하스플랜</title>
-<meta name="claude:search" content="병원 부서 평면을 조건에 맞춰 조립하는 AutoCAD 프로그램 HOSPLAN의 포트폴리오 사이트. 첫 화면에서 땅, 골조, 부서, 외장재, 주변 도시가 차례로 조립되는 3D 병원을 보고, 부서 모형을 옆으로 넘기고, 병상 수를 바꿔 병동 평면을 조립해 볼 수 있다. 해 질 녘 도시 분위기의 화려한 한 페이지 사이트.">
-<meta name="description" content="조건을 넣으면 병원 조닝 후 평면을 만드는 AutoCAD 프로그램">
+<meta name="claude:search" content="조건에 맞춰 병원을 조닝하고 부서 평면을 그리는 AutoCAD 프로그램 HOSPLAN의 포트폴리오 사이트. 첫 화면에서 땅, 골조, 부서, 외장재, 주변 도시가 차례로 조립되는 3D 병원을 보고, 부서 모형을 옆으로 넘기고, 병상 수를 바꿔 병동 평면을 조립해 볼 수 있다. 해 질 녘 도시 분위기의 화려한 한 페이지 사이트.">
+<meta name="description" content="조건을 입력하면 병원을 조닝하고 부서 평면까지 그리는 AutoCAD 프로그램">
+<meta property="og:type" content="website"><meta property="og:title" content="HOSPLAN 하스플랜"><meta property="og:description" content="조건을 입력하면 병원을 조닝하고 부서 평면까지 그리는 AutoCAD 프로그램"><meta property="og:image" content="https://pos04103-byte.github.io/hosplan/images/og.jpg"><meta property="og:url" content="https://pos04103-byte.github.io/hosplan/"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d1130">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&display=swap">
@@ -37,6 +38,8 @@ button,input{font:inherit;color:inherit}a{color:inherit}
 .build input::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--lamp) var(--p,0%),#ffffff4d var(--p,0%))}
 .build input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:#fff;box-shadow:0 0 0 7px #ffd08a55,0 0 28px #ffb055}
 .build input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 7px #ffd08a55,0 0 28px #ffb055}
+.cue{position:absolute;right:0;bottom:100%;font-size:var(--small);font-weight:600;opacity:0;transition:opacity .6s;pointer-events:none;text-shadow:0 1px 10px #0a0d28}.hero.done .cue{opacity:1;transition-delay:1.2s}
+.tags{position:absolute;inset:0;z-index:1;pointer-events:none}.tags span{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;font-size:clamp(14px,1.25vw,18px);line-height:1;padding:.5em .75em;border-radius:.5em;background:#0a0e2ad9;border-left:.32em solid var(--c)}
 .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start}
 .steps button{white-space:nowrap;border:0;background:none;text-align:left;padding:4px 0;min-height:44px;cursor:pointer;opacity:.62;transition:opacity .3s;font-weight:600;font-size:16px;line-height:1.3}
 .steps button .en{font-size:15px;font-weight:700;letter-spacing:-.02em;line-height:1.35}
@@ -86,7 +89,9 @@ fieldset{border:0;padding:0;margin:0}
 .go:hover{background:#ff935f}
 .res{display:grid;gap:8px}
 .res li{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums;color:var(--soft)}
-.res b{font-weight:700;text-align:right;color:#fff}
+.res b{font-weight:700;text-align:right;color:#fff;white-space:nowrap}
+.res li.hot b{animation:hot 1.6s ease-out}@keyframes hot{0%,45%{color:var(--lamp);text-shadow:0 0 18px #ffd08a99}}
+.way{display:inline-block;width:22px;height:5px;border-radius:3px;background:#ff5a2a;margin-right:8px;vertical-align:.22em}
 .note{font-size:15px;color:var(--soft);line-height:1.6}.res+.note{margin-top:20px}
 #plan{width:100%;display:block;height:auto;scroll-margin-top:16px;overflow:visible;filter:drop-shadow(0 0 34px #ffae4a59)}
 #plan text{font:600 1px var(--ko);text-anchor:middle;dominant-baseline:central;fill:#2a1804;letter-spacing:0}
@@ -112,7 +117,7 @@ figcaption{font-size:var(--small);margin-top:20px;text-align:center}
 .flow li::before{content:"";position:absolute;inset:-3px 0 auto;height:3px;background:var(--lamp);transform:scaleX(var(--f,0));transform-origin:0 50%}
 .flow button{all:unset;cursor:pointer;display:block}.flow button::after{content:"";position:absolute;inset:0}
 .flow li:has(:focus-visible){outline:3px solid var(--lamp);outline-offset:6px}
-.flow li>*{transition:opacity .4s}.flow.on li:not([aria-current=true])>*{opacity:.66}
+.flow .en{transition:color .4s}.flow.on li[aria-current=true] .en{color:var(--lamp)}
 /* 프로그램 화면 예시. 글씨는 화면 폭에 맞춰 커지고 작아진다 */
 .app{container-type:inline-size;color:#16233a;text-align:left}
 .ui{font-size:1.42cqw;line-height:1.45;display:grid;grid-template:auto minmax(0,1fr)/16em minmax(0,1fr) 15em;aspect-ratio:16/9.4;background:#e9edf5}
@@ -141,7 +146,7 @@ figcaption{font-size:var(--small);margin-top:20px;text-align:center}
 .near{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr) minmax(0,4fr);gap:clamp(20px,2.4vw,36px);align-items:start;margin-top:clamp(56px,8vw,110px)}
 .near figure>div,.near figure>img{border-radius:16px;overflow:hidden;box-shadow:0 30px 70px #12062966;height:clamp(370px,31vw,410px);width:100%;object-fit:cover;object-position:0 0;display:block}
 .near .ui{display:block;font-size:14px;aspect-ratio:auto;height:100%}.near .pan,.near .cad{height:100%;padding:22px}
-.near>.note{grid-column:1/-1;color:#f0dff0}.near figcaption{text-align:left;font-size:16px;line-height:1.6;margin-top:16px}.near figcaption b{display:block;font-size:var(--t3)}
+.near figcaption{text-align:left;font-size:16px;line-height:1.6;margin-top:16px}.near figcaption b{display:block;font-size:var(--t3)}
 .flow .en{font-size:clamp(21px,1.8vw,26px);margin-bottom:10px}
 .flow h3{font-size:var(--t3);font-weight:700;line-height:1.4}.flow p{font-size:16px;line-height:1.6;margin-top:4px}
 
@@ -170,11 +175,11 @@ footer .note{margin-top:14px;font-weight:400}
 [hidden]{display:none!important}
 @media(max-width:1100px){.flow{gap:18px}}
 @media(max-width:820px){
- .title{bottom:122px;gap:14px}.title h1{font-size:12.6vw}
+ .title{bottom:134px;gap:14px}.title h1{font-size:12.6vw}
  .build{bottom:16px}.steps button{font-size:min(15px,4vw);letter-spacing:-.03em}.steps button .en{font-size:min(13px,3.5vw);font-stretch:100%;letter-spacing:-.02em}
  .dept{--gx:150%}.model{top:41%;width:min(104vw,56svh)}.bit{top:41%}
  .rail article{padding-bottom:92px}.rail article>div{grid-template-columns:minmax(0,1fr)}
- .rail dl{display:grid;gap:4px;justify-content:start;font-size:16px}.rail dl div{display:grid;grid-template-columns:4.2em minmax(0,1fr)}
+ .rail dl{display:grid;gap:4px;justify-content:start;font-size:16px}.rail dl div{display:grid;grid-template-columns:5.2em minmax(0,1fr)}
  .pick{bottom:16px;gap:4px}.pick button{font-size:15px;padding:0}
  .make .wrap,.who .wrap,.floors>div{grid-template-columns:minmax(0,1fr)}.make .wrap{grid-template-rows:none}
  .flow{grid-template-columns:minmax(0,1fr);gap:20px}
@@ -184,6 +189,7 @@ footer .note{margin-top:14px;font-weight:400}
  .near{grid-template-columns:minmax(0,1fr);gap:36px}.near figure>div,.near figure>img{height:auto;max-height:440px}.near .cad{height:270px}.real{background:linear-gradient(var(--ink),#3a2470 45%,#8f3d78)}
  .shot{margin-inline:-6px}
 }
+@media(max-width:820px) and (max-height:780px){.model{top:36%;width:min(92vw,46svh)}.bit{top:36%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
@@ -192,9 +198,10 @@ footer .note{margin-top:14px;font-weight:400}
 <section class="hero" id="hero">
  <canvas id="stage" aria-hidden="true"></canvas>
  <picture><source media="(max-aspect-ratio:85/100)" srcset="images/hero_port.webp"><img src="images/hero_land.webp" alt="해 질 녘 도시 속에 완성된 가상의 병원 컨셉 이미지"></picture>
- <div class="title"><h1 class="en">HOSPLAN</h1><p>조건을 넣으면 병원 조닝 후 평면을 만드는<br>AutoCAD 프로그램</p></div>
+ <div class="title"><h1 class="en">HOSPLAN</h1><p>조건을 입력하면 병원을 조닝하고<br>부서 평면까지 그리는 AutoCAD 프로그램</p></div>
+ <div class="tags" id="tags" aria-hidden="true"></div>
  <button class="replay" id="replay" aria-label="병원 조립을 처음부터 다시 재생"><i></i></button>
- <div class="build"><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="병원 조립 단계"><div class="steps" id="steps"></div></div>
+ <div class="build"><p class="cue">막대를 끌어 되감거나 아래로 내려 보세요</p><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="병원 조립 단계"><div class="steps" id="steps"></div></div>
 </section>
 
 <main>
@@ -205,63 +212,63 @@ footer .note{margin-top:14px;font-weight:400}
 </section>
 
 <section class="make" id="make"><div class="wrap">
- <div class="head"><h2 class="en">Build a ward</h2><p>병상 수와 복도 폭을 바꿔 병동을 직접 조립해 보세요. 병상이 늘면 간호 스테이션도 함께 길어지고, 넓은 데이룸이 늘 들어갑니다.</p></div>
+ <div class="head"><h2 class="en">Build a ward</h2><p>병상 수와 1인실 수, 복도 폭을 바꾸면 병동 평면이 바로 다시 그려집니다. 병상이 늘면 간호스테이션도 길어집니다.</p></div>
  <div class="ctl">
-  <label for="beds"><span>필요한 병상</span><output id="bedsOut"></output></label>
+  <label for="beds"><span>목표 병상</span><output id="bedsOut"></output></label>
   <input id="beds" type="range" min="36" max="60" step="4" value="40">
-  <label for="single"><span>1인실</span><output id="singleOut"></output></label>
+  <label for="single"><span>1인실 수</span><output id="singleOut"></output></label>
   <input id="single" type="range" min="0" max="8" step="2" value="4">
-  <fieldset><legend>복도 폭(mm)</legend><div class="seg" id="seg"></div></fieldset>
+  <fieldset><legend>복도 폭 (mm)</legend><div class="seg" id="seg"></div></fieldset>
   <button class="go" id="go">다시 조립하기</button>
  </div>
  <svg id="plan" role="img" aria-label="조립된 병동 평면"></svg>
  <div class="out"><ul class="res" id="res" aria-live="polite"></ul>
-  <p class="note">이 화면을 위해 따로 만든 간이 시연입니다. 실 크기는 시연용 값이며, 실제 프로그램의 결과 도면이 아닙니다.</p></div>
+  <p class="note">웹에서 체험하도록 만든 간이 평면입니다. 실 크기는 예시이며, HOSPLAN이 그린 도면은 아닙니다.</p></div>
 </div></section>
 
 <section class="real"><div class="wrap">
- <div class="head"><h2 class="en">Runs in AutoCAD</h2><p>실제 프로그램은 조건을 받아 DWG 도면과 검토표까지 만듭니다.</p></div>
+ <div class="head"><h2 class="en">Runs in AutoCAD</h2><p>조건 입력부터 조닝, 실 조립, 검토, 도면 작성까지 AutoCAD 안에서 이어집니다.</p></div>
  <figure class="shot" id="shot" hidden><div class="mon"><div class="scr" id="scr"></div></div><div class="foot"></div><i></i><figcaption id="scap"></figcaption></figure>
  <ol class="flow" id="flow">
-  <li><button><span class="en">Input</span><h3>부서와 조건을 고릅니다</h3></button><p>병상 수, 수술실 수, 복도 폭, 장비 크기처럼 부서마다 다른 조건을 받습니다.</p></li>
-  <li><button><span class="en">Zone</span><h3>병원을 조닝합니다</h3></button><p>평면을 그리기 전에 부서가 놓일 자리를 먼저 나눕니다.</p></li>
-  <li><button><span class="en">Assemble</span><h3>사례에서 실을 찾아 조립합니다</h3></button><p>병원 사례를 분석해 정리한 실 크기, 가구, 출입 관계를 씁니다.</p></li>
-  <li><button><span class="en">Check</span><h3>겹침과 동선을 검사합니다</h3></button><p>가구 간섭, 문 여닫힘, 침대 이송과 시야를 부서 특성에 맞게 살핍니다.</p></li>
-  <li><button><span class="en">Draw</span><h3>도면과 검토표를 엽니다</h3></button><p>DWG 도면이 나오고, 확인할 곳이 검토표에 표시됩니다.</p></li>
+  <li><button><span class="en">Input</span><h3>부서를 고르고 조건을 입력합니다</h3></button><p>병상 수, 수술실 수, 복도 폭, 장비 크기 등 부서마다 필요한 조건이 다릅니다.</p></li>
+  <li><button><span class="en">Zone</span><h3>부서가 놓일 자리를 나눕니다</h3></button><p>평면을 그리기 전에 병원 전체를 조닝해 부서의 위치와 영역을 정합니다.</p></li>
+  <li><button><span class="en">Assemble</span><h3>사례를 바탕으로 실을 조립합니다</h3></button><p>병원 사례에서 정리한 실 크기와 가구 배치, 실 사이의 출입 관계를 적용합니다.</p></li>
+  <li><button><span class="en">Check</span><h3>간섭과 동선을 검토합니다</h3></button><p>가구가 겹치지 않는지, 문이 제대로 열리는지, 침대가 지나갈 수 있는지, 간호스테이션에서 병상이 보이는지 부서별로 확인합니다.</p></li>
+  <li><button><span class="en">Draw</span><h3>도면과 검토표를 만듭니다</h3></button><p>DWG 도면을 그리고, 다시 봐야 할 항목을 검토표에 표시합니다.</p></li>
  </ol>
  <div class="near" id="near" hidden></div>
 </div></section>
 
-<section class="works" id="cases" hidden><div class="wrap"><div class="head"><h2 class="en">Real runs</h2><p>프로그램을 실제로 실행한 사례입니다.</p></div><div class="list" id="caseList"></div></div></section>
+<section class="works" id="cases" hidden><div class="wrap"><div class="head"><h2 class="en">Real runs</h2><p>HOSPLAN을 실제로 실행한 사례입니다.</p></div><div class="list" id="caseList"></div></div></section>
 
-<section class="mods"><div class="wrap"><div class="head"><h2 class="en">24 modules</h2><p>부서마다 조건과 검사가 다른 모듈 24개로 나뉘어 있습니다.</p></div><div class="floors" id="floors"></div></div></section>
+<section class="mods"><div class="wrap"><div class="head"><h2 class="en">24 modules</h2><p>부서와 공간을 그리는 모듈 20개, 여러 부서를 함께 다루는 도구 4개로 이루어져 있습니다.</p></div><div class="floors" id="floors"></div></div></section>
 
 <section class="who"><div class="wrap">
- <div><span class="en">My role</span><h2>제가 맡은 일</h2><p>병원 사례를 읽고 설계 규칙을 정했습니다. 실 관계, 복도와 문의 폭, 청결과 오염 동선처럼 사람이 판단할 기준을 프로그램의 규칙으로 옮겼습니다.</p><p>코드 작성과 반복 검증에는 AI 코딩 도구인 Codex와 Claude를 썼습니다.</p></div>
- <div><span class="en">Limits</span><h2>판정하지 않는 것</h2><p>인허가, 구조, 방사선 방호가 적합한지는 판정하지 않습니다. 이 부분은 분야별 전문가가 따로 검토해야 합니다.</p></div>
+ <div><span class="en">My role</span><h2>설계 기준을 규칙으로 옮겼습니다</h2><p>병원 사례를 분석해 부서마다 지켜야 할 설계 기준을 정했습니다. 실 사이의 관계, 복도 폭과 문 폭, 청결 동선과 오염 동선의 분리를 프로그램이 따를 규칙으로 정리했습니다.</p><p>코드 작성과 반복 시험에는 AI 코딩 도구 Codex와 Claude를 썼습니다.</p></div>
+ <div><span class="en">Limits</span><h2>마지막 판단은 전문가의 몫입니다</h2><p>인허가를 받을 수 있는지, 구조가 안전한지, 방사선 방호 기준을 충족하는지는 프로그램이 판정하지 않습니다. 분야별 전문가가 따로 검토해야 합니다.</p></div>
 </div></section>
 
 <section class="works" id="works" hidden><div class="wrap"><div class="head"><h2 class="en">More works</h2><p>다른 작업</p></div><div class="list" id="list"></div></div></section>
 </main>
-<footer><div class="wrap"><span class="en" id="fname">HOSPLAN</span><div class="row"><span id="frole">하스플랜, 의료시설계획 프로그램</span></div>
+<footer><div class="wrap"><span class="en" id="fname">HOSPLAN</span><div class="row"><span id="frole">의료시설 계획 프로그램 하스플랜</span></div>
 <div class="me" id="me" hidden><span>만든 사람 <b id="mname"></b> <b id="mnameEn"></b></span><span id="flinks"></span></div>
-<p class="note">첫 화면의 병원과 도시, 부서 모형과 장비는 컨셉 이미지입니다. 실제 건물이나 프로그램의 결과물이 아닙니다.</p></div></footer>
+<p class="note">첫 화면의 병원과 도시, 부서 모형과 장비는 컨셉 이미지이며, 실제 건물이나 프로그램 결과물이 아닙니다.</p></div></footer>
 
 <script src="config.js?v=582adb1f"></script>
 <script>{
 const $=i=>document.getElementById(i),S=window.SITE||{},still=matchMedia('(prefers-reduced-motion:reduce)'),lim=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 /* ---- 부서 넘기기 ---- */
 const D=[
- ['병동부','WARD','ward','#f2a90f','#4a1f04','복도 폭','기둥, 벽 접합, 문','병동'],
- ['응급부','EMERGENCY','emergency','#ef3b28','#3d050c','중증, 경증, 소아, 격리, 소생 병상 수','병상별 이송과 시야','응급'],
- ['영상의학과','IMAGING','imaging','#2b62f0','#060d3d','내부 복도 폭, 첫 촬영실 종류','CT실 접속과 모듈','영상'],
- ['수술부','SURGERY','surgery','#0fa585','#02231f','수술실 수, 참고할 사례','수술실 동선','수술'],
- ['진단검사의학과','LAB','lab','#a34fd0','#1d0634','채혈석 수, 환자와 검체 통로 폭','응급부를 포함한 세 부서 동선','검사']];
+ ['병동부','WARD','ward','#f2a90f','#4a1f04','복도 폭','기둥 위치, 벽 접합부, 문 여닫힘','병동'],
+ ['응급부','EMERGENCY','emergency','#ef3b28','#3d050c','구역별 병상 수(중증, 경증, 소아, 격리, 소생)','병상마다 침대가 오가는 동선과 간호 시야','응급'],
+ ['영상의학과','IMAGING','imaging','#2b62f0','#060d3d','부서 안 복도 폭, 첫 촬영실의 종류','CT실 연결과 모듈 구성','영상'],
+ ['수술부','SURGERY','surgery','#0fa585','#02231f','수술실 수, 참고할 병원 사례','수술실을 오가는 동선','수술'],
+ ['진단검사의학과','LAB','lab','#a34fd0','#1d0634','채혈석 수, 환자 통로 폭, 검체 통로 폭','응급부를 포함한 세 부서 사이의 동선','진단검사']];
 // 장비 여섯 개의 자리: 가로, 세로(모형 폭 대비), 크기, 깊이
 const wide=[[-.62,-.3,.25,1.3],[.6,-.36,.2,1.1],[.7,.16,.27,1.6],[-.7,.2,.23,1.5],[-.33,-.4,.16,.8],[.4,.36,.18,1.9]],
  slim=[[-.35,-.33,.24,1.3],[.37,-.37,.2,1.1],[.35,.27,.25,1.6],[-.36,.25,.21,1.5],[-.05,-.46,.13,.8],[.03,.47,.17,1.9]],spot=innerWidth<821?slim:wide;
 $('show').innerHTML=D.map(d=>`<div class="bg" style="--c:${d[3]};--d:${d[4]}"></div>`).join('')+D.map((d,i)=>`<img class="model" src="images/cut/${d[2]}.webp" alt="" ${i>1?'loading="lazy"':''}>`).join('')+D.map((d,i)=>spot.map((s,k)=>`<div class="bit" data-d="${i}" data-k="${k}"><img src="images/cut/${d[2]}_${k+1}.webp" alt="" style="--s:${3+k*.55}s" ${i>1?'loading="lazy"':''}></div>`).join('')).join('');
-$('rail').innerHTML=D.map(d=>`<article><div><h3><span class="en">${d[1]}</span>${d[0]}</h3><dl><div><dt>조건</dt><dd>${d[5]}</dd></div><div><dt>검사</dt><dd>${d[6]}</dd></div></dl></div></article>`).join('');
+$('rail').innerHTML=D.map(d=>`<article><div><h3><span class="en">${d[1]}</span>${d[0]}</h3><dl><div><dt>입력 조건</dt><dd>${d[5]}</dd></div><div><dt>검토 항목</dt><dd>${d[6]}</dd></div></dl></div></article>`).join('');
 $('pick').innerHTML=D.map(d=>`<button aria-label="${d[0]} 보기">${d[7]}</button>`).join('');
 const rail=$('rail'),all=q=>[...document.querySelectorAll(q)],bgs=all('.bg'),models=all('.model'),bits=all('.bit'),btn=[...$('pick').children];
 let now=-1,mx=0,my=0;
@@ -284,9 +291,10 @@ let rw=rail.clientWidth;new ResizeObserver(()=>{if(rail.clientWidth!==rw){rw=rai
 /* ---- 병동 조립 ---- */
 $('seg').innerHTML=[2400,2550,2700,3000].map((w,i)=>`<label><input type="radio" name="cor" value="${w}" ${i?'':'checked'}>${w.toLocaleString()}</label>`).join('');
 const M=6.6,RD=8,ND=6.6,plan=$('plan'),INK='#0d1130';
+let was=[];
 const build=play=>{
  const want=+$('beds').value,n1=+$('single').value,cor=+document.querySelector('[name=cor]:checked').value/1000;
- $('bedsOut').textContent=want;$('singleOut').textContent=n1;
+ $('bedsOut').textContent=want+'병상';$('singleOut').textContent=n1+'실';
  // 3.3m 칸으로 센다. 4인실은 두 칸, 1인실은 한 칸, 데이룸은 네 칸. 1인실이 없어 칸이 짝맞지 않을 때만 데이룸을 두 칸으로 줄인다
  const n4=Math.ceil((want-n1)/4),beds=n4*4+n1,U=M/2,dn=!n1&&n4%2?2:4,N=n4+n1/2+dn/2,W=N*U,H=RD*2+cor*2+ND,n1s=N%2,n1n=n1-n1s,n4n=(N-n1n)/2,n4s=n4-n4n;
  const tall=plan.parentNode.clientWidth<760,P=(x,y)=>tall?[y,x]:[x,y],f=v=>+v.toFixed(3);let o='',k=0;
@@ -330,12 +338,12 @@ const build=play=>{
   o+=G(T(x+EV+HL/2,c2+hy,tall?['승강기홀']:['승강기','홀'],tall?1.05:.85,';fill:#fff'));x+=EV*2+HL}
  const tC='#8fe0d0',tD='#f2a48c';
  service(x,'#c9f2e9','#eafff9',x+AN);x+=AN;
- o+=G(R(x,c2,clean,ND,fill(tC))+open(x,c2+ND*.46+1,x,c2+ND*.46+2.3,'#c9f2e9')+open(x+clean/2-.6,c2,x+clean/2+.6,c2,tC)+T(x+clean/2,c2+hy,['청결','물품'],1.02,dark));x+=clean+gap;
+ o+=G(R(x,c2,clean,ND,fill(tC))+open(x,c2+ND*.46+1,x,c2+ND*.46+2.3,'#c9f2e9')+open(x+clean/2-.6,c2,x+clean/2+.6,c2,tC)+T(x+clean/2,c2+hy,['청결','물품실'],Math.min(1.02,tall?9:clean/3.1),dark));x+=clean+gap;
  const nx=x+ns/2;
  {const n=Math.max(3,Math.min(Math.round(beds/6),Math.floor((ns-2.2)/.95)));let g=R(x,c2+.5,ns,ND-1,`rx=".7" fill="#fff" ${ink} stroke-width="${WALL}"`)+R(x+.85,c2+1.35,ns-1.7,ND-2.7,'rx=".3" fill="#ffe7bd" stroke="#7a4a12" stroke-width=".08"');
   for(let i=0;i<n;i++)for(const y of[c2+.93,c3-.93]){const p=P(x+1.1+(ns-2.2)*(i+.5)/n,y);g+=`<circle cx="${f(p[0])}" cy="${f(p[1])}" r=".32" fill="#ff9d6b"/>`}
-  o+=G(g+T(nx,c2+hy,ns<9.5||tall?['간호','스테이션']:['간호 스테이션'],.95,dark));x+=ns+gap}
- o+=G(R(x,c2,dirty,ND,fill(tD))+open(x+dirty/2-.6,c3,x+dirty/2+.6,c3,tD)+T(x+dirty/2,c2+hy,['오염'],1.02,dark));x+=dirty;
+  o+=G(g+T(nx,c2+hy,ns<9.5||tall?['간호','스테이션']:['간호스테이션'],.95,dark));x+=ns+gap}
+ o+=G(R(x,c2,dirty,ND,fill(tD))+open(x+dirty/2-.6,c3,x+dirty/2+.6,c3,tD)+T(x+dirty/2,c2+hy,['오물','처리실'],Math.min(1.02,tall?9:dirty/3.1),dark));x+=dirty;
  service(x,'#fbd3c6','#fff0ea',x);x+=AN;shaft(x);x+=sh;stair(x);
  const far=rooms.map(r=>({...r,d:Math.abs(r.x-nx)+cor})).sort((a,b)=>b.d-a.d)[0],cy=far.top?c1+cor/2:c3+cor/2,ey=far.top?c1:H-RD;
  const pts=[[nx,far.top?c2+.5:c3-.5],[nx,cy],[far.x,cy],[far.x,ey]].map(p=>P(...p).map(f).join(' ')),e=P(far.x,ey);
@@ -347,7 +355,9 @@ const build=play=>{
  plan.innerHTML=floor+o+cols+`<path class="path" pathLength="1" stroke-dasharray="1" d="M${pts.join('L')}" fill="none" stroke="#ff5a2a" stroke-width=".55" stroke-linejoin="round"/><circle class="f" style="--d:3.1s" cx="${f(e[0])}" cy="${f(e[1])}" r=".7" fill="#ff5a2a"/>`;
  plan.classList.remove('play');if(play&&!still.matches){plan.getBoundingClientRect();plan.classList.add('play')}
  const over=beds-want;
- $('res').innerHTML=[['놓인 병상',beds+'개'+(over?` (${over}개 많음)`:'')],['병실',`4인실 ${n4}개`+(n1?`, 1인실 ${n1}개`:'')],['데이룸',Math.round(dn*U*RD)+'㎡'],['전체 길이',W.toFixed(1)+'m'],['바닥면적',Math.round(W*H).toLocaleString()+'㎡'],['가장 먼 병실까지',far.d.toFixed(1)+'m']].map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')};
+ const rows=[['배치 병상',beds+'병상'+(over?` (목표보다 ${over} 많음)`:'')],['병실 구성',`4인실 ${n4}실, 1인실 ${n1}실`],['데이룸 면적',Math.round(dn*U*RD)+'㎡'],['병동 길이',W.toFixed(1)+'m'],['바닥 면적',Math.round(W*H).toLocaleString()+'㎡'],['<i class="way"></i>간호스테이션에서 가장 먼 병실까지',far.d.toFixed(1)+'m']];
+ // 조건을 바꾸면 달라진 값만 잠깐 밝아진다
+ $('res').innerHTML=rows.map((r,i)=>`<li${!play&&was[i]&&was[i]!==r[1]?' class="hot"':''}><span>${r[0]}</span><b>${r[1]}</b></li>`).join('');was=rows.map(r=>r[1])};
 $('make').addEventListener('input',()=>build(false));$('go').onclick=()=>{build(true);if(innerWidth<821)plan.scrollIntoView({block:'start',behavior:still.matches?'auto':'smooth'})};
 build(false);
 const seen=new IntersectionObserver(e=>{if(e[0].isIntersecting){seen.disconnect();build(true)}},{threshold:.25});seen.observe(plan);
@@ -355,10 +365,10 @@ let pw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==pw){pw=innerWid
 
 /* ---- 모듈, 실행 화면 ---- */
 $('floors').innerHTML=[
- ['Clinical','진료','#2b62f0','#142a86',['영상의학과','응급부','진단검사의학과','내시경부','재활치료부','분만·신생아부','병리과','건강검진부','혈액은행','방사선종양학과','핵의학과']],
- ['Surgery & ICU','수술과 중환자','#0c8a70','#04463e',['수술부','중앙공급부','중환자부','인공신장부','혈관조영·중재시술부']],
- ['Ward','병동','#b96a00','#6a3203',['병동부']],
- ['Connected','부서 연계','#8b3fb8','#431566',['사례 기반 실 조립','부서 배치 3안','다중 부서 조립','세 부서 배치 비교','약제부','외래진료부','공통 부속실']]
+ ['Diagnosis & care','진료와 검사','#2b62f0','#142a86',['응급부','외래진료부','영상의학과','진단검사의학과','병리과','혈액은행','내시경부','건강검진부','재활치료부','인공신장부','방사선종양학과','핵의학과']],
+ ['Surgery & critical care','수술, 분만, 중환자 치료','#0c8a70','#04463e',['수술부','중환자부','혈관조영·중재시술부','분만·신생아부']],
+ ['Ward & support','병동과 지원','#b96a00','#6a3203',['병동부','중앙공급부','약제부','공통 부속실']],
+ ['Planning tools','배치와 조립 도구','#8b3fb8','#431566',['사례로 실 조립하기','부서 배치안 3개 만들기','여러 부서 함께 조립하기','세 부서 배치 비교하기']]
 ].map(g=>`<div style="--c:${g[2]};--d:${g[3]}"><h3><span class="en">${g[0]}</span>${g[1]}</h3><ul>${g[4].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
 const shot=$('shot');if(!still.matches){let r;const tilt=()=>{const b=shot.getBoundingClientRect();shot.style.setProperty('--k',lim((b.top-innerHeight*.3)/(innerHeight*.6)).toFixed(3))};addEventListener('scroll',()=>{cancelAnimationFrame(r);r=requestAnimationFrame(tilt)},{passive:true});tilt()}
 
@@ -373,9 +383,9 @@ const scr=$('scr'),flow=$('flow'),li=[...flow.children];
 const mark=(i,f)=>li.forEach((b,k)=>{b.setAttribute('aria-current',k===i);b.style.setProperty('--f',k<i?1:k===i?f.toFixed(3):0)});
 const watch=(el,fn)=>new IntersectionObserver(e=>fn(e[0].isIntersecting),{threshold:.3}).observe(el);
 const PAN={
- cond:()=>`<div class="pan cond"><h4>조립 조건</h4>${[['대상 층','2층'],['응급 병상','24개'],['촬영실','6실'],['채혈석','8석'],['수술실','6실'],['복도 폭','2,700mm']].map((r,n)=>`<div class="fld q q0" style="--n:${n}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<div class="run">조립하기</div></div>`,
- chk:()=>`<div class="pan chk"><h4>검토표</h4><div>${[['가구 간섭','확인'],['문 여닫힘','확인'],['복도 폭','확인'],['침대 이송','확인'],['간호 시야','검토 필요']].map((r,n)=>`<div class="chkr q q3${n===4?' w':''}" style="--n:${n+1}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>${['DWG 배치 평면','DWG 동선도','CSV 검토표'].map((r,n)=>`<div class="file q q4" style="--n:${n}"><i>${r.slice(0,3)}</i>${r.slice(4)}</div>`).join('')}</div>`,
- cad:()=>{const Z=[['응급부',2,2,34,28,'#ef3b28',5],['영상의학과',40,2,34,24,'#4b82ff',4],['진단검사',78,2,20,24,'#b566e0',3],['외래',2,34,34,26,'#f2a90f',5],['코어',40,30,20,12,'#8f9bc4',0],['로비',40,46,20,14,'#d9c7a6',0],['수술부',64,30,34,30,'#16b592',4]];
+ cond:()=>`<div class="pan cond"><h4>입력 조건</h4>${[['대상 층','2층'],['응급 병상','24병상'],['촬영실','6실'],['채혈석','8석'],['수술실','6실'],['복도 폭','2,700mm']].map((r,n)=>`<div class="fld q q0" style="--n:${n}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<div class="run">조립하기</div></div>`,
+ chk:()=>`<div class="pan chk"><h4>검토표</h4><div>${[['가구 간섭','확인 완료'],['문 여닫힘','확인 완료'],['복도 폭','확인 완료'],['침대 이송','확인 완료'],['간호 시야','검토 필요']].map((r,n)=>`<div class="chkr q q3${n===4?' w':''}" style="--n:${n+1}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>${['DWG 배치 평면도','DWG 동선도','CSV 검토표'].map((r,n)=>`<div class="file q q4" style="--n:${n}"><i>${r.slice(0,3)}</i>${r.slice(4)}</div>`).join('')}</div>`,
+ cad:()=>{const Z=[['응급부',2,2,34,28,'#ef3b28',5],['영상의학과',40,2,34,24,'#4b82ff',4],['진단검사의학과',78,2,20,24,'#b566e0',3],['외래진료부',2,34,34,26,'#f2a90f',5],['코어',40,30,20,12,'#8f9bc4',0],['로비',40,46,20,14,'#d9c7a6',0],['수술부',64,30,34,30,'#16b592',4]];
   let z='',t='',w='',n=0;
   Z.forEach(([nm,x,y,W,H,c,k],i)=>{z+=`<rect class="zone" style="--n:${i}" x="${x}" y="${y}" width="${W}" height="${H}" fill="${c}"/>`;t+=`<text class="zt" style="--n:${i}" x="${x+W/2}" y="${y+H/2}">${nm}</text>`;
    const p=(d,o='')=>w+=`<path class="ln ln2" pathLength="1" style="--n:${n++}" d="${d}" ${o}/>`;
@@ -389,31 +399,30 @@ const PAN={
 const stage=n=>['s0','s1','s2','s3','s4'].slice(0,n+1).join(' ');
 if(S.video){
  const v=el('video',{src:S.video,poster:S.program||'',controls:true,muted:true,loop:true,playsInline:true,preload:'metadata'}),ch=S.chapters||[];scr.append(v);
- $('scap').textContent='프로그램을 실제로 실행한 녹화 화면입니다.';if(!still.matches)watch(shot,on=>on?v.play().catch(()=>{}):v.pause());
+ $('scap').textContent='HOSPLAN을 실제로 실행해 녹화한 화면입니다.';if(!still.matches)watch(shot,on=>on?v.play().catch(()=>{}):v.pause());
  if(ch.length===5){flow.classList.add('on');v.addEventListener('timeupdate',()=>{let i=4;while(i&&v.currentTime<ch[i])i--;mark(i,lim((v.currentTime-ch[i])/((ch[i+1]||v.duration)-ch[i])))});li.forEach((b,i)=>b.firstElementChild.onclick=()=>{v.currentTime=ch[i];v.play()})}
-}else if(S.program){scr.append(el('img',{src:S.program,alt:'HOSPLAN 실행 화면',loading:'lazy'}));$('scap').textContent='프로그램을 실행한 화면입니다.'}
+}else if(S.program){scr.append(el('img',{src:S.program,alt:'HOSPLAN 실행 화면',loading:'lazy'}));$('scap').textContent='HOSPLAN을 실제로 실행한 화면입니다.'}
 else if(S.mock){
- scr.innerHTML=`<div class="app" role="img" aria-label="프로그램 화면 예시"><div class="ui"><header><b>HOSPLAN</b><span>부서 배치와 조립</span><em>화면 예시</em></header>${PAN.cond()}${PAN.cad()}${PAN.chk()}</div></div>`;
- $('scap').textContent='이해를 돕기 위해 그린 화면 예시입니다. 실제 실행 화면이 아닙니다.';
- const app=scr.firstElementChild,LEN=[3.4,3,4,4.2,4];let i=0,t=0,l=0,run=false;const show=()=>{app.className='app '+stage(i)};
- const loop=n=>{if(!run)return;const d=Math.min(.1,(n-l)/1000);l=n;t+=d;if(t>LEN[i]){t=0;i=(i+1)%5;show()}mark(i,t/LEN[i]);requestAnimationFrame(loop)};
+ scr.innerHTML=`<div class="app" role="img" aria-label="프로그램 화면 예시"><div class="ui"><header><b>HOSPLAN</b><span>부서 배치와 실 조립</span><em>화면 예시</em></header>${PAN.cond()}${PAN.cad()}${PAN.chk()}</div></div>`;
+ $('scap').textContent='이 화면과 아래 세 장은 이해를 돕기 위해 그린 예시이며, 실제 실행 화면이 아닙니다.';
+ const app=scr.firstElementChild,LEN=[3.4,3,4,4.2,4];let i=0,t=0,l=0,run=false,hold=false;const show=()=>{app.className='app '+stage(i)};
+ const loop=n=>{if(!run)return;const d=Math.min(.1,(n-l)/1000);l=n;t+=d;if(t>LEN[i]){if(hold){run=false;mark(i,1);return}t=0;i=(i+1)%5;show()}mark(i,t/LEN[i]);requestAnimationFrame(loop)};
  flow.classList.add('on');if(still.matches){i=4;t=LEN[4]}show();mark(i,t/LEN[i]);
- li.forEach((b,k)=>b.firstElementChild.onclick=()=>{i=k;t=0;show();mark(k,still.matches?1:0)});
- if(!still.matches)watch(shot,on=>{if(on&&!run){run=true;l=performance.now();requestAnimationFrame(loop)}run=on});
+ li.forEach((b,k)=>b.firstElementChild.onclick=()=>{i=k;t=0;hold=true;show();mark(k,still.matches?1:0);if(!still.matches&&!run){run=true;l=performance.now();requestAnimationFrame(loop)}});
+ if(!still.matches)watch(shot,on=>{if(!on)hold=false;if(on&&!run&&!hold){run=true;l=performance.now();requestAnimationFrame(loop)}if(!on)run=false});
 }
 shot.hidden=!scr.childElementCount;if(!flow.classList.contains('on'))li.forEach(b=>b.firstElementChild.tabIndex=-1);
 // 가까이 보기: config.js의 screens, 없고 mock이 켜져 있으면 예시
-const near=$('near'),NE=[['조건 입력','병상 수와 실 수, 복도 폭을 넣습니다.','cond'],['배치 결과','부서 자리와 실, 문, 가구가 함께 그려집니다.','cad'],['검토표','확인된 항목과 사람이 다시 볼 항목을 나눠 보여 줍니다.','chk']];
+const near=$('near'),NE=[['조건 입력','병상 수, 촬영실과 수술실 수, 복도 폭을 입력합니다.','cond'],['배치 결과','부서별 영역 안에 실과 문, 가구를 그립니다.','cad'],['검토표','확인이 끝난 항목과 사람이 다시 봐야 할 항목을 구분합니다.','chk']];
 if(S.screens?.length)for(const w of S.screens){const a=el('figure');a.append(el('img',{src:w.image,alt:w.title,loading:'lazy'}),el('figcaption',{innerHTML:'<b></b>'}));a.querySelector('b').textContent=w.title;a.lastChild.append(w.text||'');near.append(a)}
 else if(S.mock)near.innerHTML=NE.map(e=>`<figure><div class="app ${stage(4)}"><div class="ui">${PAN[e[2]]()}</div></div><figcaption><b>${e[0]}</b>${e[1]}</figcaption></figure>`).join('');
-if(S.mock&&!S.screens?.length)near.append(el('p',{className:'note',textContent:'이 세 장도 화면 예시입니다. 실제 실행 화면이 아닙니다.'}));
 near.hidden=!near.childElementCount;
 for(const[items,list]of[[S.cases,'caseList'],[S.projects,'list']])if(items?.length){$(list).closest('section').hidden=false;for(const w of items){const a=el('article');if(w.image)a.append(el('img',{src:w.image,alt:w.title,loading:'lazy'}));a.append(el('h3',{textContent:w.title}),el('p',{textContent:w.text||''}));$(list).append(a)}}
 }</script>
 <script type="module">
 /* ---- 첫 화면: 조립 재생과 단계 막대 ---- */
 const $=i=>document.getElementById(i),hero=$('hero'),scrub=$('scrub'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const STEP=[['Site','땅',0,.06],['Structure','골조',.05,.31],['Rooms','부서',.31,.53],['Façade','외장재',.54,.79],['City','주변 도시',.79,1]];
+const STEP=[['Site','대지',0,.06],['Structure','골조',.05,.31],['Zoning','조닝',.31,.53],['Façade','외벽',.54,.79],['City','주변 야경',.79,1]];
 $('steps').innerHTML=STEP.map(s=>`<button><span class="en">${s[0]}</span>${s[1]}</button>`).join('');
 const btn=[...$('steps').children];
 // 막대는 다섯 단계를 같은 폭으로 나눈다. 단계가 바뀌는 곳에서 속도가 튀지 않도록 곡선으로 잇는다
@@ -422,11 +431,15 @@ const toP=u=>{const i=Math.max(0,Math.min(4,Math.floor(u*5))),t=u*5-i,t2=t*t,t3=
 // 조경과 도시는 볼 것이 많아 천천히 지나간다
 const pace=u=>{const k=Math.min(1,Math.max(0,(u-.74)/.1));return 1-.42*k*k*(3-2*k)};
 let u=.1,goal=1,speed=1/13,sc,busy=false,last=0,seen=true,slow=0,n=0,ratio=1;
+// 조닝 단계에서 색칠된 층마다 부서 이름을 붙인다. 이름표는 3D 건물의 그 자리를 따라다닌다
+const TAG=[['수술부','#1fdcae',-6,12,20,.4],['응급부','#ff5340',32,12,6,.42],['진단검사의학과','#c46bff',9,7.2,20,.4],['영상의학과','#4b8dff',32,3.6,6,.4],['병동부','#ffb43a',2,33,-1,.5]];
+$('tags').innerHTML=TAG.map(t=>`<span style="--c:${t[1]}">${t[0]}</span>`).join('');
+const cut=v=>Math.min(1,Math.max(0,v)),tag=p=>{const on=p>.39&&p<.6;$('tags').hidden=!on;if(on)[...$('tags').children].forEach((e,i)=>{const t=TAG[i],[x,y]=sc.at(t[2],t[3],t[4]),w=e.offsetWidth,W=hero.clientWidth;e.style.opacity=cut((p-t[5])/.03)*cut((.59-p)/.03);e.style.transform=`translate(${Math.max(8,Math.min(W-w-8,x-w/2))}px,${y}px) translateY(-50%)`})};
 const label=()=>{scrub.value=u*1000;scrub.style.setProperty('--p',u*100+'%');const i=Math.min(4,Math.floor(u*5));btn.forEach((b,k)=>b.setAttribute('aria-current',k===i));scrub.setAttribute('aria-valuetext',STEP[i][1])};
 const tick=t=>{const dt=Math.min(.05,Math.max(0,(t-last)/1000||.016));last=t;
  if(u!==goal)u=goal>u?Math.min(goal,u+dt*speed*pace(u)):Math.max(goal,u-dt*Math.max(speed,.5));
  label();hero.classList.toggle('done',u>=1);
- sc.render(toP(u));
+ sc.render(toP(u));tag(toP(u));
  // 느린 기기에서는 해상도를 한 단계씩 낮춰 움직임을 지킨다
  slow+=dt>.024?1:0;if(++n===30){if(slow>12&&ratio>.5){ratio*=.78;sc.renderer.setPixelRatio(full*ratio);sc.resize()}n=slow=0}
  if(u>=1)rest+=dt;else rest=0;
@@ -437,7 +450,7 @@ btn.forEach((b,i)=>b.onclick=()=>{u=Math.max(0,i/5-.001);goal=i===4?1:(i+1)/5-.0
 $('replay').onclick=()=>{u=0;goal=1;speed=1/13;rest=0;hero.classList.remove('done');label();wake()};
 const finish=()=>{u=goal=1;label();hero.classList.add('done')};
 if(still){finish();$('replay').hidden=true}
-try{const{createScene}=await import('./scene.js?v=c50616b6');sc=createScene($('stage'),{small:innerWidth<821,look:window.SITE?.look||'a'});full=sc.renderer.getPixelRatio();sc.render(toP(u));await Promise.race([sc.ready(),new Promise(r=>setTimeout(r,2500))]);
+try{const{createScene}=await import('./scene.js?v=6222e8c1');sc=createScene($('stage'),{small:innerWidth<821,look:window.SITE?.look||'a'});full=sc.renderer.getPixelRatio();sc.render(toP(u));await Promise.race([sc.ready(),new Promise(r=>setTimeout(r,2500))]);
  new ResizeObserver(()=>{sc.resize();rest=0;wake()}).observe(hero);
  new IntersectionObserver(e=>{seen=e[0].isIntersecting;wake()}).observe(hero);wake();
 }catch(e){console.warn(e);finish();$('replay').hidden=true}

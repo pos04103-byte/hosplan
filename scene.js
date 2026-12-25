@@ -325,5 +325,6 @@ export function createScene(canvas, { small = false, look = 'a' } = {}) {
     renderer.render(scene, camera);
   };
   setLook(look); resize();
-  return { setLook, render, resize, renderer, ready: () => Promise.all([ph.t.value.wait, renderer.compileAsync(scene, camera)]) };
+  const at = (x, y, z) => { V.set(x, y, z).project(camera); return [(V.x + 1) / 2 * W, (1 - V.y) / 2 * H] };
+  return { setLook, render, resize, renderer, at, ready: () => Promise.all([ph.t.value.wait, renderer.compileAsync(scene, camera)]) };
 }
