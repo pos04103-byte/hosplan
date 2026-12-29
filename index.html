@@ -198,7 +198,7 @@ footer .note{margin-top:14px;font-weight:400}
  <canvas id="stage" aria-hidden="true"></canvas>
  <picture><source media="(max-aspect-ratio:85/100)" srcset="images/hero_port.webp"><img src="images/hero_wide.webp" alt="해 질 녘 도시 속에 완성된 가상의 병원 컨셉 이미지"></picture>
  <div class="title"><h1 class="en">HOSPLAN</h1><p>조건을 입력하면 병원을 조닝하고<br>부서 평면까지 그리는 AutoCAD 프로그램</p></div>
- <div class="tags" id="tags" aria-hidden="true"></div>
+ <div class="tags" id="tags" aria-hidden="true" hidden></div>
  <button class="replay" id="replay" aria-label="병원 조립을 처음부터 다시 재생"><i></i></button>
  <div class="build"><p class="cue">막대를 끌어 되감거나 아래로 내려 보세요</p><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="병원 조립 단계"><div class="steps" id="steps"></div></div>
 </section>
@@ -320,7 +320,7 @@ const build=play=>{
   const sofas=dn===4?3:1,sw=dn===4?3.2:4.4;for(let i=0;i<sofas;i++){const cx=x0+w*(i+.5)/sofas;g+=R(cx-sw/2,H-1.35,sw,.95,`rx=".25" ${seat}`)+R(cx-.75,H-2.35,1.5,.6,`rx=".15" ${wood}`)}
   for(let i=0;i<m;i++){const p=P(x0+w*(m===1?.5:(i+.5)/m),ey+(m===1?1.95:2.1));for(let a=0;a<4;a++){const q=Math.PI*(a/2+.25);g+=`<circle cx="${f(p[0]+Math.cos(q)*1.2)}" cy="${f(p[1]+Math.sin(q)*1.2)}" r=".34" ${seat}/>`}g+=`<circle cx="${f(p[0])}" cy="${f(p[1])}" r=".68" ${wood}/>`}
   o+=G(g+T(x0+(tall?dn===4?w/3:1.05:w/2),ey+(tall?4:4.45),['데이룸'],1.25))}
- // 가운데: 계단 | 마주보는 승강기와 홀 | 청결 승강기·전실 + 청결/물품 | 간호 스테이션 | 오염 + 오염 승강기·전실 | 계단
+ // 가운데: 계단 | 마주보는 승강기와 홀 | 승강기·전실 + 부속실 | 간호 스테이션 | 부속실 + 승강기·전실 | 계단
  const ink=`stroke="${INK}"`,hy=ND/2,ST=2.8,EV=2.2,HL=2.8,AN=2.6,gap=W<36?1.2:W<45?2:2.4,rest=W-ST*2-EV*2-HL-AN*2-gap*2,
   sh=rest>26?2.6:0,free=rest-sh*2,ns=free*.5+(beds-36)*.04,clean=(free-ns)*.52,dirty=free-ns-clean,dark=`;fill:${INK}`;
  const lab=(x,y,t,c,z)=>T(x,y,t,z,`${dark};paint-order:stroke;stroke:${c};stroke-width:.55px;stroke-linejoin:round`);
@@ -330,20 +330,20 @@ const build=play=>{
   o+=G(g+L(x+ST/2,c2+1.3,x+ST/2,c3-1.3,`${ink} stroke-width=".12"`)+open(x+.5,c3,x+1.6,c3,c)+lab(x+ST/2,c2+hy,['계단'],c,1))};
  const shaft=x=>{if(sh)o+=G(R(x,c2,sh,ND,fill('#6f7bcf'))+T(x+sh/2,c2+hy,['설비'],.95,dark))};
  // 전용 승강기와 전실. 전실은 복도와 옆 실로 열린다
- const service=(x,c,tint,side)=>{const e=ND*.46;o+=G(R(x,c2,AN,e,fill('#a9b4f0'))+(tall?car(x+1.15,c2+.45,AN-1.45,e-.9,tint)+T(x+.66,c2+e/2,['승강기'],.8,dark):car(x+.35,c2+1.15,AN-.7,e-1.4,tint)+T(x+AN/2,c2+.68,['승강기'],.76,dark)))+
-  G(R(x,c2+e,AN,ND-e,fill(c))+open(x+.7,c2+e,x+AN-.7,c2+e,'#fff')+open(x+.6,c3,x+AN-.6,c3,c)+open(side,c2+e+1,side,c2+e+2.3,c)+T(x+AN/2,c2+e+(ND-e)/2,['전실'],.95,dark))};
+ const service=(x,c,tint,side,sy=c2+ND*.46+1)=>{const e=ND*.46;o+=G(R(x,c2,AN,e,fill('#a9b4f0'))+(tall?car(x+1.15,c2+.45,AN-1.45,e-.9,tint)+T(x+.66,c2+e/2,['승강기'],.8,dark):car(x+.35,c2+1.15,AN-.7,e-1.4,tint)+T(x+AN/2,c2+.68,['승강기'],.76,dark)))+
+  G(R(x,c2+e,AN,ND-e,fill(c))+open(x+.7,c2+e,x+AN-.7,c2+e,'#fff')+open(x+.6,c3,x+AN-.6,c3,c)+open(side,sy,side,sy+1.3,c)+T(x+AN/2,c2+e+(ND-e)/2,['전실'],.95,dark))};
  let x=0;stair(x);x+=ST;shaft(x);x+=sh;
  {const n=3,m=ND/n;for(const[bx,door]of[[x,x+EV],[x+EV+HL,x+EV+HL]]){let g=R(bx,c2,EV,ND,fill('#a9b4f0'));for(let i=0;i<n;i++){const y=c2+i*m;g+=car(bx+.3,y+.3,EV-.6,m-.6,'#dfe4ff')+open(door,y+.55,door,y+m-.55,'#fff')}o+=G(g)}
   o+=G(T(x+EV+HL/2,c2+hy,tall?['승강기홀']:['승강기','홀'],tall?1.05:.85,';fill:#fff'));x+=EV*2+HL}
- const tC='#8fe0d0',tD='#f2a48c';
- service(x,'#c9f2e9','#eafff9',x+AN);x+=AN;
- o+=G(R(x,c2,clean,ND,fill(tC))+open(x,c2+ND*.46+1,x,c2+ND*.46+2.3,'#c9f2e9')+open(x+clean/2-.6,c2,x+clean/2+.6,c2,tC)+T(x+clean/2,c2+hy,['청결','물품실'],Math.min(1.02,tall?9:clean/3.1),dark));x+=clean+gap;
+ const tC='#7db7ff',tD='#ff6f61',rh=Math.max(2.4,ND*(tall?.42:.32)),part=(x,y,w,h,c)=>R(x,y,w,h,fill(c))+T(x+w/2,y+h/2,['부속실'],Math.min(1.02,(tall?h:w)/3.3),dark);
+ service(x,'#cfe5ff','#eef6ff',x+AN);x+=AN;
+ o+=G(part(x,c2,clean,ND,tC)+open(x,c2+ND*.46+1,x,c2+ND*.46+2.3,'#cfe5ff')+open(x+clean/2-.6,c2,x+clean/2+.6,c2,tC));x+=clean+gap;
  const nx=x+ns/2;
  {const n=Math.max(3,Math.min(Math.round(beds/6),Math.floor((ns-2.2)/.95)));let g=R(x,c2+.5,ns,ND-1,`rx=".7" fill="#fff" ${ink} stroke-width="${WALL}"`)+R(x+.85,c2+1.35,ns-1.7,ND-2.7,'rx=".3" fill="#ffe7bd" stroke="#7a4a12" stroke-width=".08"');
   for(let i=0;i<n;i++)for(const y of[c2+.93,c3-.93]){const p=P(x+1.1+(ns-2.2)*(i+.5)/n,y);g+=`<circle cx="${f(p[0])}" cy="${f(p[1])}" r=".32" fill="#ff9d6b"/>`}
   o+=G(g+T(nx,c2+hy,ns<9.5||tall?['간호','스테이션']:['간호스테이션'],.95,dark));x+=ns+gap}
- o+=G(R(x,c2,dirty,ND,fill(tD))+open(x+dirty/2-.6,c3,x+dirty/2+.6,c3,tD)+T(x+dirty/2,c2+hy,['오물','처리실'],Math.min(1.02,tall?9:dirty/3.1),dark));x+=dirty;
- service(x,'#fbd3c6','#fff0ea',x);x+=AN;shaft(x);x+=sh;stair(x);
+ o+=G(part(x,c2,dirty,ND-rh,tC)+open(x+dirty/2-.6,c2,x+dirty/2+.6,c2,tC))+G(part(x,c3-rh,dirty,rh,tD)+open(x+dirty/2-.6,c3,x+dirty/2+.6,c3,tD));x+=dirty;
+ service(x,'#ffd2cc','#fff0ee',x,c3-rh/2-.65);x+=AN;shaft(x);x+=sh;stair(x);
  const far=rooms.map(r=>({...r,d:Math.abs(r.x-nx)+cor})).sort((a,b)=>b.d-a.d)[0],cy=far.top?c1+cor/2:c3+cor/2,ey=far.top?c1:H-RD;
  const pts=[[nx,far.top?c2+.5:c3-.5],[nx,cy],[far.x,cy],[far.x,ey]].map(p=>P(...p).map(f).join(' ')),e=P(far.x,ey);
  // 기둥은 병실 안쪽 모서리에만 둔다. 복도 쪽 면은 벽과 나란하다
