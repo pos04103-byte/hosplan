@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {RoomEnvironment} from './lib/RoomEnvironment.js';
-import {plan,DEPTS,BAY,PRE} from './plan.js?v=1f1ade1a';
-import {cores,courts as yards} from './floorplan.js?v=1f1ade1a';
+import {plan,DEPTS,BAY,PRE} from './plan.js?v=460ff985';
+import {cores,courts as yards} from './floorplan.js?v=460ff985';
 export {DEPTS};
 export const HUE={care:'#4ea3fe',test:'#1f7fd6',op:'#324679',help:'#a9cdf3',ward:'#ffffff',lobby:'#ffffff'};
 const X0=-52.8,D=20,ZR=21,H=5,WH=4,W='#ffffff',GAP=21;
