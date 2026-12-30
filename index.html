@@ -247,6 +247,7 @@ footer{background:#eaf4fe}footer .big{position:absolute;z-index:-1;right:var(--p
 .keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}.keys button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid #cfe0f2;background:#fff;color:var(--text);font:inherit;font-size:15px;font-weight:650;cursor:pointer}.keys button[style]::before{content:"";width:18px;height:5px;background:var(--c)}.keys button[data-f=dt]::before{background:repeating-linear-gradient(90deg,var(--c) 0 5px,#fff 5px 7px)}.keys button:hover{border-color:#1f7fd6}.keys button[aria-pressed=true]{background:#e4f0fc;border-color:#1f7fd6;box-shadow:inset 0 0 0 1px #1f7fd6}
 #modeA .step button:last-child{grid-column:1/-1}#modeA:not([data-k="3"]):not([data-k="4"]) .gc,#modeA:not([data-k="4"]) .gd{display:none!important}#modeA[data-k="4"] .gc{display:inline!important}#modeA:not([data-k="4"]) :is(.keys,.fwn),#modeB[data-k="1"] .keys{visibility:hidden}.tell .fwn{min-height:0}
 @media(max-width:820px){.keys button{font-size:14px;padding:0 9px}}
+.modes article>video{display:block;width:100%;height:auto;aspect-ratio:1.6;background:#eef6fe}@media(max-width:820px){.modes article>video{margin-inline:calc(var(--pad)*-1);width:100vw;max-width:none}}
 </style>
 <link rel="stylesheet" href="floorplan.css?v=0b0e77cc">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
@@ -264,9 +265,9 @@ footer{background:#eaf4fe}footer .big{position:absolute;z-index:-1;right:var(--p
 </div><div class="stop" id="compose"></div></section>
 <main>
 <section class="modes" id="modes"><div class="wrap"><div class="head"><h2 class="en">설계공모도 하고,<br>기존 계획도 바꿉니다</h2><p>새 병원의 공모안을 만들고, 지금 쓰는 병원의 평면도 고칩니다.</p></div>
- <article id="modeA" data-k="3"><div class="tell"><h3>설계공모</h3><p>대지를 읽고 건물 위치를 잡은 뒤, 부서를 나누고 1층 평면과 동선까지 짭니다.</p><div class="step"><button type="button" data-s>대지와 길</button><button type="button" data-s>건물 위치</button><button type="button" data-s>부서 나누기</button><button type="button" data-s>1층 평면</button><button type="button" data-s>동선</button></div><div class="keys" role="group" aria-label="동선 골라 보기"></div><p class="sayb fwn">구급차, 정문, 하역장은 들어오는 문이 다릅니다. 청결 물품은 부서 안쪽 통로로, 오염물은 뒤 복도로 다녀서 서로 만나지 않습니다. 승강기와 바깥문도 따로 씁니다.</p></div><svg id="svgA" role="img" aria-label="대지에서 1층 평면까지 만들어지는 과정"></svg></article>
- <article id="modeB"><div class="tell"><h3>기존 계획 변경</h3><p>지금 쓰는 2층입니다. 기둥, 바깥벽, 코어는 그대로 두고 필요한 부서만 다시 짭니다.</p><div class="step"><button type="button" data-s>지금 평면</button><button type="button" data-s>부서 읽기</button><button type="button" data-s>바꾼 평면</button></div><div class="askb" id="askB" role="group" aria-label="바꾸고 싶은 것"></div><p class="sayb" id="sayB" aria-live="polite"></p><div class="keys" role="group" aria-label="동선 골라 보기"></div></div><svg id="svgB" role="img" aria-label="기존 평면을 읽고 부서를 바꾸는 과정"></svg></article>
- <p class="note">이해를 돕기 위해 그린 간이 평면입니다. 실제 병원이나 HOSPLAN이 그린 도면은 아닙니다.</p></div></section>
+ <article id="modeA"><div class="tell"><h3>설계공모</h3><p>같은 대지에서 외래와 중앙진료의 자리를 바꿔 봅니다. 자리가 바뀌면 조닝을 다시 나누고, 그 구획에 맞춰 실을 배치합니다.</p></div><video src="images/mode_new.mp4?1230" poster="images/mode_new.jpg?1230" muted loop playsinline preload="metadata" width="1600" height="1000" aria-label="저층부 1층에서 부서 자리와 조닝이 바뀌고 실이 다시 배치되는 영상"></video></article>
+ <article id="modeB"><div class="tell"><h3>기존 계획 변경</h3><p>지금 쓰는 도면에서 바꿀 방을 고르면 벽과 문, 화장실을 함께 다시 놓습니다. 기둥과 코어는 그대로 둡니다.</p></div><video src="images/mode_change.mp4?1230" poster="images/mode_change.jpg?1230" muted loop playsinline preload="metadata" width="1600" height="1000" aria-label="프로그램에서 방을 골라 1인실을 2인실로, 2인실을 4인실로 바꾸는 실행 화면"></video></article>
+ <p class="note">위는 프로그램이 만든 검토 단계의 평면을 이어 붙인 영상이고, 아래는 프로그램 실행 화면을 짧게 자른 영상입니다.</p></div></section>
 
 <section class="real" id="real"><div class="wrap">
  <div class="head"><h2 class="en">AutoCAD 기반으로 진행됩니다</h2><p>AutoCAD 도면을 읽는 것부터 시작해, 다시 CAD 도면과 발표자료로 내보냅니다.</p></div>
@@ -458,7 +459,7 @@ const PAN={
 const stage=n=>['s0','s1','s2','s3','s4'].slice(0,n+1).join(' ');
 if(S.video){
  const v=el('video',{src:S.video,poster:S.program||'',controls:true,muted:true,loop:true,playsInline:true,preload:'metadata'}),ch=S.chapters||[];scr.append(v);
- $('scap').textContent='HOSPLAN 실행 화면과, 프로그램이 만든 평면입니다.';if(!still.matches)watch(shot,on=>on?v.play().catch(()=>{}):v.pause());
+ $('scap').textContent='프로그램이 만든 저층부 평면 세 가지를 이어 붙인 영상입니다. 기본계획 단계의 검토안입니다.';if(!still.matches)watch(shot,on=>on?v.play().catch(()=>{}):v.pause());
  if(ch.length===5){flow.classList.add('on');v.addEventListener('timeupdate',()=>{let i=4;while(i&&v.currentTime<ch[i])i--;mark(i,lim((v.currentTime-ch[i])/((ch[i+1]||v.duration)-ch[i])))});li.forEach((b,i)=>b.firstElementChild.onclick=()=>{v.currentTime=ch[i];v.play()})}
 }else if(S.program){scr.append(el('img',{src:S.program,alt:'HOSPLAN 실행 화면',loading:'lazy'}));$('scap').textContent='HOSPLAN을 실제로 실행한 화면입니다.'}
 else if(S.mock){
@@ -478,6 +479,6 @@ near.hidden=!near.childElementCount;
 for(const[items,list]of[[S.cases,'caseList'],[S.projects,'list']])if(items?.length){$(list).closest('section').hidden=false;for(const w of items){const a=el('article');if(w.image)a.append(el('img',{src:w.image,alt:w.title,loading:'lazy'}));a.append(el('h3',{textContent:w.title}),el('p',{textContent:w.text||''}));$(list).append(a)}}
 }</script>
 <script type="module" src="story.js?v=0b0e77cc"></script>
-<script type="module" src="modes.js?v=0b0e77cc"></script>
+<script>document.querySelectorAll('.modes video').forEach(v=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches){v.controls=true;return}new IntersectionObserver(e=>e.at(-1).isIntersecting?v.play().catch(()=>{v.controls=true}):v.pause(),{threshold:.25}).observe(v)})</script>
 <script src="glow_blue.js?v=0b0e77cc"></script>
 </body></html>
