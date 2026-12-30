@@ -25,7 +25,7 @@ export function plan(on,beds){
  const L=LENS.find(n=>n>=need)||16;
  const SP=[[['의료지원실','office'],['의무기록실','office']],[['교육·회의실','office'],['전산실','it'],['상담실','office'],['행정부','office'],['직원식당','cafe'],['원무·보험부','office'],['강당','cafe']],[['의국','office'],['당직실','office'],['연구실','office'],['의학도서실','office']]];
  const floors=F.map((q,i)=>{const no=i+1;
-  if(!i){const r=L-6,o=r>8?r-2:r,f=[{d:DEPTS[5],n:3,x0:0},{d:LOBBY,n:3,x0:3},{d:DEPTS[6],n:o,x0:6}];if(r>o)f.push({d:extra('cafe','편의시설',r-o,'cafe'),n:r-o,x0:6+o});return{no,half:false,b:fill(q.b,L,SP[0]),f}}
+  if(!i){const m=L>12?3:2;return{no,half:false,b:fill(q.b,L,SP[0]),f:[{d:extra('food','편의시설',3,'food'),n:3,x0:0},{d:LOBBY,n:3,x0:3},{d:DEPTS[5],n:m,x0:6},{d:DEPTS[6],n:L-6-m,x0:6+m}]}}
   const h=i===1?3:0;return{no,half:false,b:fill(q.b,L,SP[i].slice(0,h)),f:fill(q.f,L,SP[i].slice(h))}});
  const under=pick(-1),ub=under.filter(d=>d.row==='b'),uf=under.filter(d=>d.row==='f'),base={no:0,b:fill(ub,L,[['기계실','shelf'],['전기실','shelf'],['저수조','shelf'],['공조실','shelf']]),f:fill(uf,L,[['세탁실','shelf'],['창고','shelf'],['직원 탈의실','shelf']])};
  const ward={two,n:wf,x0:two?0:2,len:two?16:8};
