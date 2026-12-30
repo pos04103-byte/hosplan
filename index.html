@@ -247,18 +247,19 @@ footer{background:#eaf4fe}footer .big{position:absolute;z-index:-1;right:var(--p
 .keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}.keys button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid #cfe0f2;background:#fff;color:var(--text);font:inherit;font-size:15px;font-weight:650;cursor:pointer}.keys button[style]::before{content:"";width:18px;height:5px;background:var(--c)}.keys button[data-f=dt]::before{background:repeating-linear-gradient(90deg,var(--c) 0 5px,#fff 5px 7px)}.keys button:hover{border-color:#1f7fd6}.keys button[aria-pressed=true]{background:#e4f0fc;border-color:#1f7fd6;box-shadow:inset 0 0 0 1px #1f7fd6}
 #modeA .step button:last-child{grid-column:1/-1}#modeA:not([data-k="3"]):not([data-k="4"]) .gc,#modeA:not([data-k="4"]) .gd{display:none!important}#modeA[data-k="4"] .gc{display:inline!important}#modeA:not([data-k="4"]) :is(.keys,.fwn),#modeB[data-k="1"] .keys{visibility:hidden}.tell .fwn{min-height:0}
 @media(max-width:820px){.keys button{font-size:14px;padding:0 9px}}
-#modeB{grid-template-columns:1fr;gap:clamp(20px,2.4vw,36px)}#modeB .tell{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px clamp(24px,4vw,64px);align-items:end}#modeB .tell h3{grid-column:1/-1}#modeB .tell>p{margin:6px 0 0;max-width:36em}
+:is(#modeA,#modeB){grid-template-columns:1fr;gap:clamp(20px,2.4vw,36px)}:is(#modeA,#modeB) .tell{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px clamp(24px,4vw,64px);align-items:end}:is(#modeA,#modeB) .tell h3{grid-column:1/-1}:is(#modeA,#modeB) .tell>p{margin:6px 0 0;max-width:36em}
 .chgt{display:flex;flex-wrap:wrap;gap:6px}.chgt button{border:0;min-height:44px;padding:0 17px;font:inherit;font-size:16px;font-weight:650;background:#e4f0fc;color:var(--text);cursor:pointer}.chgt button[aria-pressed=true]{background:#1f7fd6;color:#fff}.chgt .ap{background:none;color:#3d5f8f}
-#modeB .chgs{grid-column:1/-1;font-weight:700;color:#17386b;margin-top:14px;min-height:1.6em}
-#modeB>svg{background:none;overflow:visible}#chg .bg{fill:#f4f6f8}#chg .st{fill:#dceefa}#chg .co{fill:#34505f}#chg .gd{fill:#d5ecd9}#chg .cl{fill:#6f8390}#chg .ow{fill:none;stroke:#17303d;stroke-width:.55}#chg .op{fill:none;stroke:#fff;stroke-width:.9}#chg .vo{fill:#fff;stroke:#7fa6c4;stroke-width:.25}#chg .vx{fill:none;stroke:#a9c6db;stroke-width:.2}
-#chg .bx{fill:var(--a);stroke:#17303d;stroke-width:.3;transition:fill .25s}#chg.in .bx{fill:#fff}#chg .up .bx{filter:drop-shadow(0 1.2px 1.2px #17303d55)}#chg .r{fill:var(--b);stroke:#48606c;stroke-width:.16}#chg .d{fill:none;stroke:#fff;stroke-width:.4}#chg .en{fill:none;stroke:#fff;stroke-width:.7}
-#chg .rs{opacity:0;transition:opacity .22s}#chg.in .rs{opacity:1;transition:opacity .5s}#chg .fr{fill:none;stroke:#17303d;stroke-width:.35;opacity:0}#chg.in .fr{opacity:1}#chg.in .new .fr{stroke:#1f7fd6;stroke-width:.9}
-#chg text{font-family:var(--ko,"Pretendard Variable",Pretendard,sans-serif);font-weight:700;letter-spacing:-.04em;text-anchor:middle;dominant-baseline:central}#chg .lb text{fill:#fff}#chg .lb rect{fill:#1f3b49}#chg .ti text{font-size:5.4px;text-anchor:start;fill:#17386b;font-weight:800}
-#chg .gt path{fill:none;stroke:var(--g);stroke-width:.7}#chg .gt .ah{fill:var(--g);stroke:none}#chg .gt rect{fill:var(--g)}#chg .gt text{fill:#fff}#chg .bl{--g:#1f7fd6}#chg .rd{--g:#e0402f}
-@media(max-width:820px){#modeB .tell{display:block}.chgt{margin-top:14px}#modeB>svg{margin-inline:-6px;width:calc(100% + 12px)}}
+:is(#modeA,#modeB) .chgs{grid-column:1/-1;font-weight:700;color:#17386b;margin-top:14px;min-height:1.6em}
+:is(#modeA,#modeB)>svg{background:none;overflow:visible}:is(#chg,#bid) .bg{fill:#f4f6f8}:is(#chg,#bid) .st{fill:#dceefa}:is(#chg,#bid) .co{fill:#34505f}:is(#chg,#bid) .gd{fill:#d5ecd9}:is(#chg,#bid) .cl{fill:#6f8390}:is(#chg,#bid) .ow{fill:none;stroke:#17303d;stroke-width:.55}:is(#chg,#bid) .op{fill:none;stroke:#fff;stroke-width:.9}:is(#chg,#bid) .vo{fill:#fff;stroke:#7fa6c4;stroke-width:.25}:is(#chg,#bid) .vx{fill:none;stroke:#a9c6db;stroke-width:.2}
+:is(#chg,#bid) .bx{fill:var(--a);stroke:#17303d;stroke-width:.3;transition:fill .25s}:is(#chg,#bid).in .bx{fill:#fff}:is(#chg,#bid) .up .bx{filter:drop-shadow(0 1.2px 1.2px #17303d55)}:is(#chg,#bid) .r{fill:var(--b);stroke:#48606c;stroke-width:.16}:is(#chg,#bid) .d{fill:none;stroke:#fff;stroke-width:.4}:is(#chg,#bid) .en{fill:none;stroke:#fff;stroke-width:.7}
+:is(#chg,#bid) .rs{opacity:0;transition:opacity .22s}:is(#chg,#bid).in .rs{opacity:1;transition:opacity .5s}:is(#chg,#bid) .fr{fill:none;stroke:#17303d;stroke-width:.35;opacity:0}:is(#chg,#bid).in .fr{opacity:1}:is(#chg,#bid).in .new .fr{stroke:#1f7fd6;stroke-width:.9}
+:is(#chg,#bid) text{font-family:var(--ko,"Pretendard Variable",Pretendard,sans-serif);font-weight:700;letter-spacing:-.04em;text-anchor:middle;dominant-baseline:central}:is(#chg,#bid) .lb text{fill:#fff}:is(#chg,#bid) .lb rect{fill:#1f3b49}:is(#chg,#bid) .ti text{font-size:5.4px;text-anchor:start;fill:#17386b;font-weight:800}
+:is(#chg,#bid) .gt path{fill:none;stroke:var(--g);stroke-width:.7}:is(#chg,#bid) .gt .ah{fill:var(--g);stroke:none}:is(#chg,#bid) .gt rect{fill:var(--g)}:is(#chg,#bid) .gt text{fill:#fff}:is(#chg,#bid) .bl{--g:#1f7fd6}:is(#chg,#bid) .rd{--g:#e0402f}
+:is(#chg,#bid) .wo{fill:var(--b);opacity:.5;stroke:#48606c;stroke-width:.1}:is(#chg,#bid) .sh{fill:#8fa0b4}:is(#chg,#bid) .fx{fill:#fff;stroke:#6b7f93;stroke-width:.1}:is(#chg,#bid) .fl,:is(#chg,#bid) .cu{fill:none;stroke:#6b7f93;stroke-width:.1}:is(#chg,#bid) .cu{stroke-dasharray:.4 .3}:is(#chg,#bid) .ct{fill:none;stroke:#48606c;stroke-width:.3}:is(#chg,#bid) .cl{transition:opacity .25s}:is(#chg,#bid):not(.in) .cl{opacity:0}:is(#chg,#bid) .sl{fill:none;stroke:#a9c0cc;stroke-width:.14}:is(#chg,#bid) .su{fill:none;stroke:#fff;stroke-width:.26}#bid .gv{fill:#d5ecd9;stroke:#9cc9a8;stroke-width:.2}#bid .tr{fill:#93cda3;stroke:#5da574;stroke-width:.12}#bid .nm{font-size:1.3px;font-weight:700;fill:#17303d;letter-spacing:-.03em;paint-order:stroke;stroke:#fff;stroke-width:.45px;stroke-linejoin:round}
+@media(max-width:820px){:is(#modeA,#modeB) .tell{display:block}.chgt{margin-top:14px}:is(#modeA,#modeB)>svg{margin-inline:-6px;width:calc(100% + 12px)}}
 .modes article>video{display:block;width:100%;height:auto;aspect-ratio:1.6;background:#fff;filter:brightness(1.015)}@media(max-width:820px){.modes article>video{margin-inline:calc(var(--pad)*-1);width:100vw;max-width:none}}
 </style>
-<link rel="stylesheet" href="floorplan.css?v=460ff985">
+<link rel="stylesheet" href="floorplan.css?v=439312b9">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 </head><body>
 <header class="top"><a class="logo" href="#top" aria-label="처음으로"><svg viewBox="4 4 40 40" width="28" height="28" aria-hidden="true" fill="#1f7fd6"><path fill-rule="evenodd" d="M4 4h13v12.200a10.500 10.500 0 0 1 14 0V4h13v40H31V31.800a10.500 10.500 0 0 1-14 0V44H4zM24 18.400a5.600 5.600 0 1 0 0 11.200a5.600 5.600 0 0 0 0-11.200z"/></svg>HOSPLAN</a><nav aria-label="바로 가기"><a href="#hero">조립 과정</a><a href="#compose">병원 구성</a><a href="#modes">공모와 변경</a><a href="#real">프로그램</a></nav><a class="ask" href="#contact">연락하기</a></header>
@@ -274,9 +275,9 @@ footer{background:#eaf4fe}footer .big{position:absolute;z-index:-1;right:var(--p
 </div><div class="stop" id="compose"></div></section>
 <main>
 <section class="modes" id="modes"><div class="wrap"><div class="head"><h2 class="en">설계공모도 하고,<br>기존 계획도 바꿉니다</h2><p>새 병원의 공모안을 만들고, 지금 쓰는 병원의 평면도 고칩니다.</p></div>
- <article id="modeA"><div class="tell"><h3>설계공모</h3><p>같은 대지에서 외래와 중앙진료의 자리를 바꿔 봅니다. 자리가 바뀌면 조닝을 다시 나누고, 그 구획에 맞춰 실을 배치합니다.</p></div><video src="images/mode_new.mp4?1231" poster="images/mode_new.jpg?1231" muted loop playsinline preload="metadata" width="1600" height="1000" aria-label="저층부 1층에서 부서 자리와 조닝이 바뀌고 실이 다시 배치되는 영상"></video></article>
+ <article id="modeA"><div class="tell"><h3>설계공모</h3><p>같은 대지에서 외래와 중앙진료의 자리를 바꿔 봅니다. 자리가 바뀌면 부서 크기를 다시 정하고, 장비가 들어가는 크기로 실을 나눕니다.</p><div class="chgt" id="bidTab" role="group" aria-label="배치안 고르기"></div><p class="chgs" id="bidSay" aria-live="off"></p></div><svg id="bid" role="img" aria-label="같은 대지에서 외래와 중앙진료의 자리가 바뀌고 실이 다시 나뉘는 1층 평면"></svg></article>
  <article id="modeB"><div class="tell"><h3>기존 계획 변경</h3><p>지금 쓰는 저층부에서 건물 외곽과 기둥, 코어는 그대로 둡니다. 1층과 2층의 부서를 층을 넘나들며 다시 배치합니다.</p><div class="chgt" id="chgTab" role="group" aria-label="배치 고르기"></div><p class="chgs" id="chgSay" aria-live="off"></p></div><svg id="chg" role="img" aria-label="외곽과 코어는 그대로이고 1층과 2층의 부서와 실이 바뀌는 평면"></svg></article>
- <p class="note">설계공모는 프로그램이 만든 검토 단계의 평면을 이어 붙인 영상이고, 기존 계획 변경은 이해를 돕기 위해 웹에서 그린 간이 평면입니다.</p></div></section>
+ <p class="note">두 평면 모두 이해를 돕기 위해 웹에서 그린 간이 평면입니다. HOSPLAN이 그린 도면은 아닙니다.</p></div></section>
 
 <section class="real" id="real"><div class="wrap">
  <div class="head"><h2 class="en">AutoCAD 기반으로 진행됩니다</h2><p>AutoCAD 도면을 읽는 것부터 시작해, 다시 CAD 도면과 발표자료로 내보냅니다.</p></div>
@@ -335,7 +336,7 @@ footer{background:#eaf4fe}footer .big{position:absolute;z-index:-1;right:var(--p
 <div class="me" id="me" hidden><span>만든 사람 <b id="mname"></b> <b id="mnameEn"></b></span><span id="flinks"></span></div>
 <p class="note">첫 화면의 병원과 부서 모형, 장비는 이해를 돕는 컨셉 모형이며, 실제 건물이나 프로그램 결과물이 아닙니다.</p></div></footer>
 
-<script src="config.js?v=460ff985"></script>
+<script src="config.js?v=439312b9"></script>
 <script>{
 const $=i=>document.getElementById(i),S=window.SITE||{},still=matchMedia('(prefers-reduced-motion:reduce)'),lim=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const D=[
@@ -470,7 +471,7 @@ const PAN={
 const stage=n=>['s0','s1','s2','s3','s4'].slice(0,n+1).join(' ');
 if(S.video){
  const v=el('video',{src:S.video,poster:S.program||'',controls:true,muted:true,loop:true,playsInline:true,preload:'metadata'}),ch=S.chapters||[];scr.append(v);
- $('scap').textContent='프로그램이 만든 저층부 평면 세 가지를 이어 붙인 영상입니다. 기본계획 단계의 검토안입니다.';if(!still.matches)watch(shot,on=>on?v.play().catch(()=>{}):v.pause());
+ $('scap').textContent='HOSPLAN을 실제로 돌린 화면입니다. 시험용 병동 도면을 자동으로 조작해 녹화했고, 기다리는 시간은 빠르게 재생했습니다.';if(!still.matches)watch(shot,on=>on?v.play().catch(()=>{}):v.pause());
  if(ch.length===5){flow.classList.add('on');v.addEventListener('timeupdate',()=>{let i=4;while(i&&v.currentTime<ch[i])i--;mark(i,lim((v.currentTime-ch[i])/((ch[i+1]||v.duration)-ch[i])))});li.forEach((b,i)=>b.firstElementChild.onclick=()=>{v.currentTime=ch[i];v.play()})}
 }else if(S.program){scr.append(el('img',{src:S.program,alt:'HOSPLAN 실행 화면',loading:'lazy'}));$('scap').textContent='HOSPLAN을 실제로 실행한 화면입니다.'}
 else if(S.mock){
@@ -489,8 +490,9 @@ else if(S.mock)near.innerHTML=NE.map(e=>`<figure><div class="app ${stage(4)}"><d
 near.hidden=!near.childElementCount;
 for(const[items,list]of[[S.cases,'caseList'],[S.projects,'list']])if(items?.length){$(list).closest('section').hidden=false;for(const w of items){const a=el('article');if(w.image)a.append(el('img',{src:w.image,alt:w.title,loading:'lazy'}));a.append(el('h3',{textContent:w.title}),el('p',{textContent:w.text||''}));$(list).append(a)}}
 }</script>
-<script type="module" src="story.js?v=460ff985"></script>
-<script type="module" src="change.js?v=460ff985"></script>
+<script type="module" src="story.js?v=439312b9"></script>
+<script type="module" src="bid.js?v=439312b9"></script>
+<script type="module" src="change.js?v=439312b9"></script>
 <script>document.querySelectorAll('.modes video').forEach(v=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches){v.controls=true;return}new IntersectionObserver(e=>e.at(-1).isIntersecting?v.play().catch(()=>{v.controls=true}):v.pause(),{threshold:.25}).observe(v)})</script>
-<script src="glow_blue.js?v=460ff985"></script>
+<script src="glow_blue.js?v=439312b9"></script>
 </body></html>

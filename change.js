@@ -1,6 +1,7 @@
+import {art,steps,cab} from './rooms.js?v=439312b9';
 const W=90,H=54,F=12,S1=15.5,C1=27,B=30,LB=[28,46],$=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
-const D={er:['응급부','응급부','e',5],im:['영상의학과','영상\n의학과','m',6],lab:['진단검사의학과','진단검사\n의학과','p',5.4],en:['내시경부','내시경부','p',4],hd:['인공신장부','인공\n신장부','p',6],re:['재활치료부','재활\n치료부','p',7],hc:['건강검진부','건강\n검진부','o',3.6],
- im1:['내과','내과','o',3.4],os:['정형외과','정형\n외과','o',3.6],ey:['안과','안과','o',3.2],en1:['이비인후과','이비인\n후과','o',3.2],sk:['피부과','피부과','o',3.2],ph:['약제부','약제부','s',5],cs:['중앙공급부','중앙\n공급부','s',6.5],of:['원무','원무','a',4],mr:['의무기록실','의무\n기록실','a',6]};
+const D={er:['응급부','응급부','e'],im:['영상의학과','영상\n의학과','m'],lab:['진단검사의학과','진단검사\n의학과','p'],en:['내시경부','내시경부','p'],hd:['인공신장부','인공\n신장부','p'],re:['재활치료부','재활\n치료부','p'],hc:['건강검진부','건강\n검진부','o'],
+ im1:['내과','내과','o'],os:['정형외과','정형\n외과','o'],ey:['안과','안과','o'],en1:['이비인후과','이비인\n후과','o'],sk:['피부과','피부과','o'],ph:['약제부','약제부','s'],cs:['중앙공급부','중앙\n공급부','s'],of:['원무','원무','a'],mr:['의무기록실','의무\n기록실','a']};
 const HUE={e:['#ffb3a0','#ffd9cf'],m:['#b4c4f5','#dbe3fb'],p:['#d3c3ec','#e9dff6'],o:['#a5dece','#d2efe6'],s:['#f5d792','#fbecc8'],a:['#cfd6dd','#e6eaee']};
 const SET=[
  ['지금','지금 쓰는 1층과 2층입니다.',[[['ph',16],['of',12]],[['im1',22],['os',22]],[['cs',14],['lab',22],['im',28],['er',26]],[['ey',14],['en1',14]],[['sk',14],['hc',30]],[['mr',20],['re',26],['en',20],['hd',24]]]],
@@ -11,22 +12,14 @@ const SET=[
 const ROW=[[0,0,0],[0,46,0],[0,0,1],[1,0,0],[1,46,0],[1,0,1]];
 const place=k=>{const o={};SET[k][2].forEach((r,i)=>{let x=ROW[i][1];for(const[d,w]of r){o[d]={f:ROW[i][0],x,y:ROW[i][2]?B:0,w,h:ROW[i][2]?H-B:F};x+=w}});return o};
 const f=v=>+v.toFixed(2),rect=(x,y,w,h,c)=>`<rect class="${c}" x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}"/>`;
-const DEEP={er:[.2,.3,.22,.28],im:[.24,.36,0,.4],lab:[.2,.45,0,.35],en:[.24,.26,.26,.24],hd:[.22,.46,0,.32],re:[.2,.42,0,.38],hc:[.23,.25,.25,.27],cs:[.2,.44,0,.36],mr:[.24,.4,0,.36]};
-let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-
-function rooms(id,q){
- seed=[...id].reduce((a,c)=>a*31+c.charCodeAt(0),7)%99991+q.w*13+q.f*7;const u=D[id][3],o=[],dr=[],c=2.2,back=q.y>0,mx=q.x+q.w*(.36+rnd()*.28)-c/2;
- const band=(y,h,door,k=1,cut=true)=>{for(const[a,b]of cut?[[q.x,mx],[mx+c,q.x+q.w]]:[[q.x,q.x+q.w]]){const n=Math.max(1,Math.round((b-a)/(u*k))),ws=Array.from({length:n},()=>.82+rnd()*.36),s=ws.reduce((x,y)=>x+y,0);let x=a;for(const v of ws){const w=v/s*(b-a);o.push(rect(x,y,w,h,'r'));const t=x+w*(.3+rnd()*.4)-.6,yy=door>0?y+h:y;dr.push(`M${f(t)} ${f(yy)}h1.2`);x+=w}}};
- if(back){const[a,b,d,e]=DEEP[id]||[.25,.25,.25,.25],t=q.h-c*2;let y=q.y;band(y,t*a,1);y+=t*a+c;band(y,t*b,-1,1.1);y+=t*b;if(d)band(y,t*d,1,1.1);y+=t*d+c;band(y,t*e,-1,1.35,false)}
- else{const h=(q.h-c)/2;band(0,h,1,1,false);band(h+c,h,-1)}
- const en=back?q.y:q.y+q.h;return o.join('')+`<path class="d" d="${dr.join('')}"/><path class="en" d="M${f(mx+.1)} ${en}h${c-.2}"/>`}
+const rooms=(id,q)=>art(id,q.x,q.y,q.w,q.h,!q.y).svg;
 
 function base(fl){const o=[rect(0,0,W,H,'bg'),rect(0,F,W,S1-F,'st'),rect(LB[0],0,LB[1]-LB[0],S1,'st'),rect(LB[0],S1,LB[1]-LB[0],C1-S1,'st')];
  if(fl)o.push(rect(LB[0]+1.6,1.6,LB[1]-LB[0]-3.2,F-2.4,'vo'),`<path class="vx" d="M${LB[0]+1.6} 1.6L${LB[1]-1.6} ${F-.8}M${LB[1]-1.6} 1.6L${LB[0]+1.6} ${F-.8}"/>`);
  o.push(rect(9,S1+.8,8.5,C1-S1-1.6,'gd'),rect(56,S1+.8,8.5,C1-S1-1.6,'gd'),rect(72.500,S1+.8,8.5,C1-S1-1.6,'gd'));
- for(const[x,y,w,h]of[[1,S1+1,6.4,4],[1,S1+6.2,6.4,4.3],[19,S1+1,3.6,9.5],[23.200,S1+1,3.600,4.500],[23.200,S1+6,3.600,4.500],[33,S1+2.2,3.700,3.200],[37.300,S1+2.2,3.700,3.200],[33,S1+5.700,3.700,3.200],[37.300,S1+5.700,3.700,3.200],[47.500,S1+1,3.6,9.5],[51.700,S1+1,2.8,9.5],[66.200,S1+1,4.6,4.500],[66.200,S1+6,4.600,4.500],[82.600,S1+1,6.4,4],[82.600,S1+6.2,6.4,4.3]])o.push(rect(x,y,w,h,'co'));
+ for(const[x,y,w,h]of[[1,S1+1,6.4,4],[1,S1+6.2,6.4,4.3],[19,S1+1,3.6,9.5],[23.200,S1+1,3.600,4.500],[23.200,S1+6,3.600,4.500],[33,S1+2.2,3.700,3.200],[37.300,S1+2.2,3.700,3.200],[33,S1+5.700,3.700,3.200],[37.300,S1+5.700,3.700,3.200],[47.500,S1+1,3.6,9.5],[51.700,S1+1,2.8,9.5],[66.200,S1+1,4.6,4.500],[66.200,S1+6,4.600,4.500],[82.600,S1+1,6.4,4],[82.600,S1+6.2,6.4,4.3]])o.push(rect(x,y,w,h,'co')+(w>6||h>9?steps:cab)(x,y,w,h));
  return o.join('')}
-const cols=()=>{let s='';for(let i=0;i<=10;i++)for(const y of[0,F,B,42,H])s+=rect(Math.min(W-.9,Math.max(0,i*9-.45)),Math.min(H-.9,Math.max(0,y-.45)),.9,.9,'cl');return s};
+const cols=()=>{let s='';for(let i=0;i<=10;i++)for(const y of[0,F,B,41,H])s+=rect(Math.min(W-.9,Math.max(0,i*9-.45)),Math.min(H-.9,Math.max(0,y-.45)),.9,.9,'cl');return s};
 const MY=-7.6;
 const gate=(x,y,t,c,side,z=3.1)=>{const w=t.length*z*.95+3;return side?`<g class="gt ${c}"><path d="M${x+5.4} ${y}h-3.4"/><path class="ah" d="M${x+.9} ${y}l2.6-1.7v3.4z"/><rect x="${x+5.4}" y="${y-2.6}" width="${w}" height="5.2" rx="2.6"/><text x="${x+5.4+w/2}" y="${y}" style="font-size:${z}px">${t}</text></g>`:`<g class="gt ${c}"><path d="M${x} ${MY+2.5}V-3"/><path class="ah" d="M${x} -.9l-1.700-2.600h3.400z"/><rect x="${x-w/2}" y="${MY-2.7}" width="${w}" height="5.200" rx="2.600"/><text x="${x}" y="${MY}" style="font-size:${z}px">${t}</text></g>`};
 

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {RoomEnvironment} from './lib/RoomEnvironment.js';
-import {plan,DEPTS,BAY,PRE} from './plan.js?v=460ff985';
-import {cores,courts as yards} from './floorplan.js?v=460ff985';
+import {plan,DEPTS,BAY,PRE} from './plan.js?v=439312b9';
+import {cores,courts as yards} from './floorplan.js?v=439312b9';
 export {DEPTS};
 export const HUE={care:'#4ea3fe',test:'#1f7fd6',op:'#324679',help:'#a9cdf3',ward:'#ffffff',lobby:'#ffffff'};
 const X0=-52.8,D=20,ZR=21,H=5,WH=4,W='#ffffff',GAP=21;
@@ -53,7 +53,7 @@ export function createHospital(canvas,{small=false,still=false}={}){
     for(const dz of [z0,z1])if(!door.includes(dz)&&Math.abs(dz)<9.9)B.w(x,0,Z(dz),u,h,t,W,g);
     fit.room(B,O,kind,x,Z(zc),u,d,c,g)}};
   
-  const r=BIG[type];band(3.8,9.95,r,type,[3.8]);band(-3.4,1.4,type==='er'||type==='exam'?6.6:r,type==='er'?'shelf':type==='exam'?'wait':type,[1.4]);band(-9.95,-5.4,type==='gym'?6.6:3.3,type==='gym'?'wait':'exam',[-5.4]);
+  const r=BIG[type];band(3.8,9.95,r<4?4.4:r,type,[3.8]);band(-3.4,1.4,type==='er'||type==='exam'?6.6:type==='scan'?3.3:r,({er:'shelf',exam:'wait',op:'shelf',scan:'office'})[type]||type,[1.4]);band(-9.95,-5.4,type==='gym'?6.6:3.3,type==='gym'?'wait':'exam',[-5.4]);
   return{B,O}}
  function wardFloor(w,gapB){const B=new Bag,O=new Bag,y='#4ea3fe',c=W,fl=tint(y,.06),t=.17,h=1.7;let g=1;B.b(0,-.3,0,w,.3,D,SOFT);B.b(0,0,0,w-.1,.04,D-.1,tint(y,.72));
   for(const f of[1,-1])for(let i=0;i<Math.round(w/BAY);i++,g++){const x=-w/2+BAY*(i+.5);if(f>0&&gapB.has(i))continue;B.b(x,.04,f*6.9,BAY-.12,.035,6,fl,g);B.w(x-BAY/2,0,f*6.9,t,h,6.1,W,g);if(i===Math.round(w/BAY)-1)B.w(x+BAY/2,0,f*6.9,t,h,6.1,W,g);B.w(x-.75,0,f*3.85,BAY-1.5,h,t,W,g);B.b(x-BAY/2+1.1,0,f*4.9,2,h,1.9,W,g);
