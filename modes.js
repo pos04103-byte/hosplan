@@ -1,5 +1,5 @@
-import {plan,PRE,BAY} from './plan.js?v=818ef15c';
-import {floorplan,flows,FLOWS,tone,label,cores,N,S} from './floorplan.js?v=818ef15c';
+import {plan,PRE,BAY} from './plan.js?v=0b0e77cc';
+import {floorplan,flows,FLOWS,tone,label,cores,cleanAt,N,S} from './floorplan.js?v=0b0e77cc';
 const $=i=>document.getElementById(i),slim=innerWidth<821,U=slim?3.3:2.2;
 const box=(x,y,w,h,c)=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 const steps=(root,go)=>{const b=[...root.querySelectorAll('[data-s]')];const set=k=>{b.forEach((e,q)=>e.setAttribute('aria-pressed',q===k));go(k)};b.forEach((e,k)=>e.onclick=()=>set(k));return set};
@@ -21,7 +21,7 @@ const keys=el=>{const k=el.querySelector('.keys');k.innerHTML=[['all','모두'],
  <g class="arrows"><path class="ar car" d="M${x1} 67H${W+24.4}V42.400H-2.400V67H${x0}"/><path class="ar er" d="M-15.500 67V-23.500H-1.500"/>${box(-.5,31,1,0,'')}${tx(29,34.2,'정문 하차')}${tx(-7,-10.5,'응급','e')}${tx(W+22.7,-20,'주차')}</g>`;
  const el=$('modeA');keys(el);steps(el,k=>el.dataset.k=k)(4)}
 
-{const L=12,D={lab:['진단검사의학과','test','lab'],en:['내시경부','care','endo'],sup:['행정부','help','office'],gym:['재활치료부','care','gym'],vo:['로비 위 홀','help','void'],opd:['외래진료부','care','exam'],hd:['인공신장부','care','chair'],hc:['건강검진부','care','exam'],cv:['직원식당','help','cafe']};
+{const L=12,CX=cleanAt(plan(new Set(PRE[0][1]),PRE[0][2]).floors[0]),D={lab:['진단검사의학과','test','lab'],en:['내시경부','care','endo'],sup:['행정부','help','office'],gym:['재활치료부','care','gym'],vo:['로비 위 홀','help','void'],opd:['외래진료부','care','exam'],hd:['인공신장부','care','chair'],hc:['건강검진부','care','exam'],cv:['직원식당','help','cafe']};
  const NOW=[[['lab',4],['en',4],['sup',4]],[['gym',3],['vo',3],['opd',4],['cv',2]]];
  const ASK=[['인공신장부 넣기','행정부를 직원식당 자리로 옮기고, 침대 승강기와 가까운 뒤쪽에 인공신장부를 넣습니다. 투석받는 환자가 누워서도 오갈 수 있습니다.',[[['lab',4],['en',4],['hd',4]],[['gym',3],['vo',3],['opd',4],['sup',2]]]],
   ['외래진료부 넓히기','직원식당 자리까지 외래진료부를 넓혀 진료실을 늘립니다.',[NOW[0],[['gym',3],['vo',3],['opd',6]]]],
@@ -31,7 +31,7 @@ const keys=el=>{const k=el.querySelector('.keys');k.innerHTML=[['all','모두'],
  const was=at(NOW);let a=0,k=2;const el=$('modeB'),svg=$('svgB');svg.setAttribute('viewBox',`-2 -33 ${L*BAY+4} 66`);
  $('askB').innerHTML=ASK.map(q=>`<button type="button">${q[0]}</button>`).join('');const bs=[...$('askB').children];
  const draw=()=>{const to=at(ASK[a][2]),F=floor(k===2?ASK[a][2]:NOW);el.classList.toggle('gray',k===1);el.dataset.k=k;
-  svg.innerHTML=floorplan(L,F,{u:U,up:1,quiet:1,cls:k===1?d=>to[d.id]!==was[d.id]?'hit':'keep':null,over:k===1?'':flows(L,F,{up:1})});
+  svg.innerHTML=floorplan(L,F,{u:U,up:1,quiet:1,clean:CX,cls:k===1?d=>to[d.id]!==was[d.id]?'hit':'keep':null,over:k===1?'':flows(L,F,{up:1,clean:CX})});
   bs.forEach((b,i)=>b.setAttribute('aria-pressed',i===a));$('sayB').textContent=k===2?ASK[a][1]:k?'그대로 둘 부서는 회색, 바꿀 부서는 파란색입니다.':'지금 쓰는 2층입니다. 바꾸고 싶은 것을 골라 보세요.'};
  keys(el);const set=steps(el,n=>{k=n;draw()});bs.forEach((b,i)=>b.onclick=()=>{a=i;set(2)});set(2)}
 if(slim)document.querySelectorAll('.modes').forEach(e=>e.classList.add('slim'));

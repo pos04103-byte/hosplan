@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {RoomEnvironment} from './lib/RoomEnvironment.js';
-import {plan,DEPTS,BAY,PRE} from './plan.js?v=818ef15c';
-import {cores,courts as yards} from './floorplan.js?v=818ef15c';
+import {plan,DEPTS,BAY,PRE} from './plan.js?v=0b0e77cc';
+import {cores,courts as yards} from './floorplan.js?v=0b0e77cc';
 export {DEPTS};
 export const HUE={care:'#4ea3fe',test:'#1f7fd6',op:'#324679',help:'#a9cdf3',ward:'#ffffff',lobby:'#ffffff'};
 const X0=-52.8,D=20,ZR=21,H=5,WH=4,W='#ffffff',GAP=21;
@@ -43,7 +43,7 @@ export function createHospital(canvas,{small=false,still=false}={}){
   }};
  const BIG={office:3.3,er:3.3,op:6.6,scan:6.6,exam:3.3,lab:6.6,shelf:6.6,chair:6.6,gym:6.6,bed4:6.6,wait:6.6};
  function interior(w,type,hue,f){
-  type={trauma:'er',iso:'er',log:'shelf',cafe:'wait'}[type]||type;const B=new Bag,O=new Bag,c=W,fl=tint(hue,.12),co=tint(hue,.72),t=.17,h=1.7;let g=1;const Z=z=>z*f;
+  type={trauma:'er',iso:'er',log:'shelf',it:'shelf',cafe:'wait'}[type]||type;const B=new Bag,O=new Bag,c=W,fl=tint(hue,.12),co=tint(hue,.72),t=.17,h=1.7;let g=1;const Z=z=>z*f;
   B.b(0,-.35,0,w,.35,D,SOFT);B.b(0,0,0,w-.1,.04,D-.1,co);
   if(type==='lobby'){B.b(0,.04,Z(3),w-1,.03,12,tint(hue,.66));B.b(0,0,Z(-3),5,1.05,1,W,1);for(let i=0;i<4;i++)B.b(-w/2+2.6+i*(w-5.2)/3,0,Z(4),1.9,.5,1.9,c,2).b(-w/2+2.6+i*(w-5.2)/3,0,Z(7.6),1.2,.9,1.2,'#5fb37a',2);return{B,O}}
   const band=(z0,z1,rw,kind,door)=>{const d=Math.abs(z1-z0),zc=(z0+z1)/2,n=Math.max(1,Math.round(w/rw)),u=w/n;
@@ -130,10 +130,13 @@ export function createHospital(canvas,{small=false,still=false}={}){
   for(const[x,z,w,d]of pieces){B.b(x,y,z,w,.35,d,'#dfe8f2').b(x,0,z,w-.04,.05,d-.04,z===6.6?'#d9ebff':c);if(roofed)A.b(x,H-.5,z,w,.5,d,W)}
   for(const q of C){const x=X(q.x),w=q.n*BAY,wl=(a,b,p,d)=>B.w(a,0,b,p,1.7,d,W),k='#9db4d3',lf=(a,b,p,d)=>B.b(a,0,b,p,1.7,d,k).b(a,1.7,b,p,.06,d,'#5f7fae');
    wl(x+.2,-3,.4,10.4);wl(x+w-.2,-3,.4,10.4);
-   if(q.t==='visit'){wl(x+w/2,-8,w,.4);for(let i=0;i<3;i++)for(const a of[4.5,11.7])lf(x+a,-6.3+i*2.75,2.5,2.6);lf(x+1.8,-4.4,2.6,6);wl(x+16.4,-1.8,.3,8);wl(x+3.2,2,6,.4);wl(x+13.4,2,6,.4)}
-   else{for(let i=0;i<2;i++)for(const a of[4.55,11.85])lf(x+a,-5.1+i*4.2,2.5,4);lf(x+1.8,-2.4,2.6,5.4);lf(x+1.7,-6.9,2.6,2);wl(x+3,2,5.6,.4);wl(x+11.9,2,2.6,.4)}}
+   if(q.t==='visit'){wl(x+w/2,-8,w,.4);for(let i=0;i<3;i++)for(const a of[4.5,11.7])lf(x+a,-6.3+i*2.75,2.5,2.6);lf(x+1.8,-4.4,2.6,6);wl(x+16.4,-1.8,.3,8);wl(x+3.2,2,6,.4);wl(x+13.4,2,6,.4);if(q.dt)lf(x+18,-6.9,2.8,2)}
+   else{const M=u=>q.m?x+w-u:x+u;for(let i=0;i<2;i++)for(const a of[4.55,11.85])lf(M(a),-5.1+i*4.2,2.5,4);lf(M(1.8),-2.4,2.6,5.4);if(q.dt)lf(M(1.7),-6.9,2.6,2);wl(M(3),2,5.6,.4);wl(M(11.9),2,2.6,.4)}}
   const floor=B.mesh();g.add(floor);const sh=new T.Group;for(const f of[-1,1]){const e=shell(half?2.8:22,H,['S'],W,4,1);e.rotation.y=f*Math.PI/2;e.position.set(f<0?X(0)+.35:X(L)-.35,0,half?-9.6:0);sh.add(e)}
-  if(half){const e=shell(len,H,['S'],W,4,1);e.position.set(cx,0,-8.6);sh.add(e);const k=new Bag;for(const q of C)k.b(X(q.x+q.n/2),.1,-3,q.n*BAY-.2,H-.6,10.2,W);sh.add(k.mesh())}g.add(sh);
+  if(half){const e=shell(len,H,['S'],W,4,1);e.position.set(cx,0,-8.6);sh.add(e);const k=new Bag;for(const q of C)k.b(X(q.x+q.n/2),.1,-3,q.n*BAY-.2,H-.6,10.2,W);sh.add(k.mesh())}
+  else{const F=new Bag,G=new Bag;for(const[a,b]of yards(L)){const len=b-a,mx=X0+(a+b)/2,z0=-8.2,z1=2.2,n=Math.max(1,Math.round(len/3.3)),m=3;
+   for(const z of[z0,z1]){const s=z===z0?-1:1,q=z+s*.12;F.b(mx,0,q,len,.4,.24,W).b(mx,H-.75,q,len,.75,.24,W);G.b(mx,.4,q+s*.02,len,H-1.15,.12,GL);for(let i=0;i<=n;i++)F.b(X0+a+.06+(len-.12)*i/n,.4,q,.12,H-1.15,.24,W)}
+   for(const x of[a,b]){const s=x===a?-1:1,q=X0+x+s*.12;F.b(q,0,-3,.24,.4,10.4,W).b(q,H-.75,-3,.24,.75,10.4,W);G.b(q+s*.02,.4,-3,.12,H-1.15,10.4,GL);for(let i=0;i<=m;i++)F.b(q,.4,z0+.06+(z1-z0-.12)*i/m,.24,H-1.15,.12,W)}}sh.add(F.mesh(),G.mesh(box,glass))}g.add(sh);
   const roof=new T.Group;if(roofed){if(!half){Gl.b(cx,H,6.6,len-6,.5,4.6,'#7fb4ea');for(let i=1;i<L*2-1;i++)A.b(X(i/2),H,6.6,.22,.62,4.9,W)}roof.add(A.mesh(box,topMat()),Gl.mesh(box,mat({transparent:true,roughness:.15,metalness:.2})))}g.add(roof);return{o:g,shell:sh,roof,inst:[floor]}}
  const gd=new T.Group;root.add(gd);
  function ground(){gd.traverse(m=>{if(m.isInstancedMesh)m.dispose()});gd.clear();const B=new Bag,e=X(L),g=(x,z,w,d,c,y=0,h=.06)=>B.b(x,Y+y,z,w,h,d,c);
@@ -149,13 +152,13 @@ export function createHospital(canvas,{small=false,still=false}={}){
    for(const[key,f]of[['b',-1],['f',1]])(q[key]||[]).forEach((r,i,row)=>{const w=r.n*BAY,x=X(r.x0+r.n/2),g=new T.Group,hue=HUE[r.d.kind],lob=r.d.id==='lobby',ex=r.d.extra&&!lob,{B,O}=interior(w-.06,lob?'lobby':r.d.type,ex?'#cfe0f2':lob?'#4ea3fe':hue,f),bm=B.mesh();g.add(bm);let om;if(O.a.length){om=O.mesh(ring);g.add(om)}
      const faces=[f>0?'S':'N'];if(!i)faces.push('W');if(i===row.length-1)faces.push('E');
      const kind=lob?4:ex?4:(r.d.id*3+no)%4,sh=no?shell(w-.06,H,faces,ex?W:hue,kind):new T.Group;if(no){for(const s of['W','E'])if(!faces.includes(s)){const n=new Bag().b((s==='E'?1:-1)*(w/2-.2),.1,0,.2,H-.6,D-1,tint(ex?W:hue,.1));sh.add(n.mesh())}sh.add(new Bag().b(0,.1,-f*(D/2-.2),w-.5,H-.6,.2,tint(ex?W:hue,.1)).mesh())}
-     g.add(sh);const roof=new T.Group,G=new Bag;if(no){G.b(0,H-.5,0,w-.06,.5,D,ex?W:lob?'#eaf4ff':hue);const open=!over||(over.half&&f>0),under=!over&&f<0&&(x>X(P.ward.x0)-w/2&&x<X(P.ward.x0+P.ward.len)+w/2);
+     g.add(sh);const roof=new T.Group,G=new Bag;if(no){G.b(0,H-.5,0,w,.5,D,ex?W:lob?'#eaf4ff':hue);const open=!over||(over.half&&f>0),under=!over&&f<0&&(x>X(P.ward.x0)-w/2&&x<X(P.ward.x0+P.ward.len)+w/2);
       if(!over&&!under){G.b(0,H,0,w-1.6,.12,D-1.6,f>0?LAWN:'#e7eff8');if(f<0){const n=Math.max(1,Math.round((w-3)/3.3));for(let k=0;k<n;k++)for(const z of[-5,0,5])G.b(-w/2+1.5+(w-3)*(k+.5)/n,H+.2,z,2.6,.22,3.6,'#3f6fb0')}}
       if(open&&over)G.b(0,H,0,w-.06,.12,D-1.2,LAWN);roof.add(G.mesh(box,topMat()))}
      g.add(roof);const pk='d'+r.d.id+'-'+no,o=old.get(pk);const p=add(g,no,first?t+.35+i*.14+(f>0?.35:0):o?-99:clock,{key:pk,dept:r.d,x,z:f*ZR,w,shell:sh,roof,inst:[bm,om].filter(Boolean),low:!no});if(o&&(Math.abs(o.x-x)>.1||Math.abs(o.w-w)>.1)){p.fx=o.x-x;p.fs=o.w/w;p.ft=clock}})}
   const TW=P.ward.len*BAY,tx=X(P.ward.x0+P.ward.len/2),CW=[],tpl=wardFloor(TW-.06,new Set(CW.flatMap(q=>Array.from({length:q.n},(_,k)=>q.x+k-P.ward.x0))));
   for(let i=0;i<P.ward.n;i++){const g=new T.Group,bm=tpl.B.mesh(),sh=shell(TW,WH,['N','S','E','W'],'#4ea3fe',5),roof=new T.Group,top=i===P.ward.n-1,G=new Bag;
-   {const F=new Bag;for(const s of[-1,1]){const n=P.ward.len*2;for(let k=0;k<n;k++)F.b(-TW/2+TW*(k+.5)/n+(k%2?.35:-.35),.5,s*(D/2-.32),.9,WH-1.25,.5,W)}for(const s of[-1,1])for(const z of[-6,-2,2,6])F.b(s*(TW/2-.32),.5,z,.5,WH-1.25,.9,W);for(const q of CW){const x=X(q.x+q.n/2)-tx,w=q.n*BAY-.6;F.b(x,0,16.4,w,WH,13,W);for(const k of[-1,1])F.b(x+k*w*.3,.5,22.96,1.5,WH-1.2,.1,GL);if(top)F.b(x,WH,16.4,w,2.2,13,W)}sh.add(F.mesh())}
+   {const F=new Bag;for(const s of[-1,1]){const n=P.ward.len*2;for(let k=0;k<=n;k++)F.b(Math.max(-TW/2+.5,Math.min(TW/2-.5,-TW/2+TW*k/n)),.5,s*(D/2-.32),1,WH-1.25,.5,W)}for(const s of[-1,1])for(let k=0;k<=6;k++)F.b(s*(TW/2-.32),.5,Math.max(-D/2+.5,Math.min(D/2-.5,-D/2+D*k/6)),.5,WH-1.25,1,W);for(const q of CW){const x=X(q.x+q.n/2)-tx,w=q.n*BAY-.6;F.b(x,0,16.4,w,WH,13,W);for(const k of[-1,1])F.b(x+k*w*.3,.5,22.96,1.5,WH-1.2,.1,GL);if(top)F.b(x,WH,16.4,w,2.2,13,W)}sh.add(F.mesh())}
    G.b(0,WH-.5,0,TW,.5,D,W);if(top){G.b(0,WH,0,TW,.9,.3,W).b(0,WH,D/2-.15,TW,.9,.3,W).b(0,WH,-D/2+.15,TW,.9,.3,W).b(TW/2-.15,WH,0,.3,.9,D,W).b(-TW/2+.15,WH,0,.3,.9,D,W).b(0,WH,0,16,3.4,9,W).b(0,WH+1,4.55,14,1.4,.1,GL);for(const s of[-1,1])for(let k=0;k<4;k++)for(const z of[-5,1])G.b(s*(13+k*3.2),WH+.2,z+2,2.6,.2,4.6,'#3f6fb0')}
    roof.add(G.mesh(box,topMat()));g.add(bm,sh,roof);const pk='w'+(P.ward.two?2:1)+i,o=old.get(pk);add(g,4,first?.9+P.pod*1.1+i*.22:o?-99:clock+i*.05,{key:pk,ward:true,shell:sh,roof,inst:[bm],i,n:P.ward.n,x:tx,z:-ZR,base:i*WH})}
   {const B=new Bag;B.b(-23.1,4.6,36.2,26,.5,10.4,W);for(const x of[-34,-23,-12])B.b(x,Y,35.9,.35,4.9,.35,'#5b6b84');add(B.mesh(),1,first?3.4:-99,{canopy:true})}
@@ -167,7 +170,7 @@ export function createHospital(canvas,{small=false,still=false}={}){
  const yOf=k=>{const e=state.open,c=k===4?P.pod*H:(k-1)*H,o=(k===4?P.pod+1:k)*GAP+(P.base?0:-GAP)+.4;return mix(c,o,e)};
  function place(){const e=state.open,t=clock,lo=state.loose,on=state.only;let moving=!still;
   lv.forEach((g,k)=>{g.position.y=yOf(k)+(k>1?on*on*150:0);g.visible=k===0?e>.02&&!!P.base:k===1||on<.86});
-  for(const p of parts){const b=p.at<-50?1:cl((t-p.at)/.9),a=ease(b);if(b<1)moving=true;let y=(1-a)*46;
+  for(const p of parts){const b=p.at<-50?1:cl((t-p.at)/.9),a=ease(b);p.a=b;if(b<1)moving=true;let y=(1-a)*46;
    if(p.ward)y+=p.base+e*(p.i===p.n-1&&p.n>1?13:0)+lo*(150+p.i*14);
    let x=p.x,z=p.z;
    if(p.dept&&lo){const k=p.level-1;x=p.x+(p.x)*.34*lo;z=p.z+Math.sign(p.z)*lo*(6-k*2);y+=lo*(4+k*21)}

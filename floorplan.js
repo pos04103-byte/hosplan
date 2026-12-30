@@ -1,5 +1,6 @@
 export const BAY=6.6,ST=[2.2,11],CO=[-8.2,2.2],BACK=-11,N=-31,S=31;
-export const cores=L=>[{x:3,n:3,t:'visit'},{x:7,n:2,t:'bed'},...(L>=16?[{x:11,n:3,t:'visit'}]:[])];
+export const cores=L=>L>=16?[{x:3,n:3,t:'visit'},{x:7,n:2,t:'bed'},{x:11,n:3,t:'visit',dt:1}]:[{x:3,n:3,t:'visit'},{x:7,n:2,t:'bed',dt:1,m:1}];
+const CL=7.6;export const cleanAt=floor=>floor.b.find(r=>r.d.type==='log')?.x0;
 export const courts=L=>{const e=[[0,3.4],...cores(L).map(q=>[q.x*BAY,(q.x+q.n)*BAY]),[L*BAY-3.4,L*BAY]],o=[];for(let i=0;i<e.length-1;i++){const a=e[i][1]+2.6,b=e[i+1][0]-.3;if(b-a>3)o.push([a,b])}return o};
 const f=v=>+v.toFixed(2);
 const box=(x,y,w,h,c)=>`<rect class="${c}" x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}"/>`;
@@ -32,22 +33,24 @@ function dept(d,x0,w,side,opt={}){const U=opt.u||2.05;
   else if(k==='wc'){const n=Math.max(2,Math.floor(w/1.1));for(let i=0;i<n;i++)p.push(box(x+w*(i+.5)/n-.2,far(.6)-.35,.4,.7,'fx'),i?`<path class="fl" d="M${f(x+w*i/n)} ${f(far(0))}V${f(far(1.5))}"/>`:'')}
   fx.push(...p)}
  const band=(t,h,door,list,more,cut=t>0)=>{const nog=a=>a.filter(q=>q[1]!=='gap');let pool=cut?nog(list):[...list],i=0;if(cut)more=nog(more);
-  for(const[sx,sw]of cut?[[0,w/2-1.2],[w/2+1.2,w/2-1.2]]:[[0,w]]){let L=[],s=0;while(pool.length&&(!L.length||s+pool[0][0]<=sw+.8)){const q=pool.shift();L.push(q);s+=q[0]}while(sw-s>more[i%more.length][0]*.6){L.push(more[i%more.length]);s+=more[i%more.length][0];i++}
-  const k=sw/s;let x=sx;for(const[rw,kd,lb]of L){const q=rw*k;if(kd!=='gap'){const nm=q>4.9&&lb&&(!said.has(lb)||/대기|CT|X선/.test(lb))?lb:'',free=kd==='wait'||kd==='ns';if(nm)said.add(nm);room(x,t,q,h,free?'':door,kd,nm,door);if(free){const e=v=>{const yy=side<0?N+v:S-v;dr.push(`<path class="gap" d="M${f(x0+x+.7)} ${f(yy)}h${f(q-1.4)}"/>`)};if(door!=='o')e(t+h);else e(t);if(t+h>19.9)e(20)}}x+=q}}};
+  let sg=cut?[[0,w/2-1.2],[w/2+1.2,w/2-1.2]]:[[0,w]];if(!t&&opt.hole!==undefined){const a=opt.hole,b=a+3.3;sg=sg.flatMap(([p,q])=>[[p,Math.min(p+q,a)-p],[Math.max(p,b),p+q-Math.max(p,b)]]).filter(q=>q[1]>1.2)}
+  for(const[sx,sw]of sg){let L=[],s=0;while(pool.length&&(!L.length&&pool[0][0]<=sw*1.5||s+pool[0][0]<=sw+.8)){const q=pool.shift();L.push(q);s+=q[0]}while(sw-s>more[i%more.length][0]*.6){L.push(more[i%more.length]);s+=more[i%more.length][0];i++}
+  if(!L.length){L.push(more[0]);s=more[0][0]}const k=sw/s;let x=sx;for(const[rw,kd,lb]of L){const q=rw*k;if(kd!=='gap'){const nm=q>4.9&&lb&&(!said.has(lb)||/대기|CT|X선/.test(lb))?lb:'',free=kd==='wait'||kd==='ns';if(nm)said.add(nm);room(x,t,q,h,free?'':door,kd,nm,door);if(free){const e=v=>{const yy=side<0?N+v:S-v;dr.push(`<path class="gap" d="M${f(x0+x+.7)} ${f(yy)}h${f(q-1.4)}"/>`)};if(door!=='o')e(t+h);else e(t);if(t+h>19.9)e(20)}}x+=q}}};
  const t=d.type,R={
   er:()=>{band(0,6.2,'i',[[7,'resus','소생실'],[13.2,'bay','중증 진료구역'],[3.6,'iso'],[3.6,'iso']],[[3.3,'bed'],[9,'bay','진료구역']]);band(8.8,4.6,'i',[[4,'exam'],[8.6,'ns','간호 스테이션'],[2.6,'gap'],[5,'shelf','약품']],[[4,'exam'],[4,'exam'],[2.6,'gap']]);band(15.6,4.4,'o',[[6,'wait','응급 대기'],[3.3,'desk'],[8,'wait','보호자 대기'],[3.4,'exam']],[[3.3,'exam'],[4,'wc']])},
   trauma:()=>{band(0,6.2,'i',[[7.2,'resus','외상 소생실'],[6.6,'or','수술실']],[[3.6,'iso'],[6.6,'bay','진료구역']]);band(8.8,4.6,'i',[[6.6,'ns','간호 스테이션'],[2.6,'gap'],[4,'shelf']],[[4,'exam']]);band(15.6,4.4,'o',[[6,'wait','대기'],[3.4,'exam']],[[3.4,'exam']])},
   iso:()=>{band(0,6.2,'i',[[4,'iso'],[4,'iso']],[[4,'iso']]);band(8.8,4.6,'i',[[4,'exam'],[2.4,'gap']],[[6.4,'ns','간호 스테이션'],[4,'shelf']]);band(15.6,4.4,'o',[[3.3,'exam'],[3.3,'wc']],[[4,'exam']])},
   scan:()=>{band(0,6.6,'i',[[6.4,'ct','CT'],[2.6,'ctl'],[6.8,'ct','MRI'],[2.6,'ctl'],[5.4,'xray','X선']],[[5.4,'xray','X선'],[2.6,'ctl'],[6.4,'ct','CT']]);band(9.2,4.2,'i',[[7,'desk','판독실'],[3,'wc'],[2.6,'gap']],[[6.6,'shelf','장비'],[3.3,'exam'],[2.6,'gap']]);band(15.6,4.4,'o',[[3.3,'desk'],[8,'wait','대기'],[3.3,'exam']],[[3.3,'exam'],[3.3,'exam'],[6.6,'wait','대기']])},
-  exam:()=>{band(0,6,'i',[],[[3.3,'exam']]);band(8.4,4.4,'i',[[6.6,'wait','대기'],[3.3,'exam'],[3.3,'exam'],[2.4,'gap']],[[6.6,'wait','대기'],[3.3,'exam'],[2.4,'gap']]);band(14.8,5.2,'o',[[3.3,'desk'],[3.3,'exam'],[3.3,'exam'],[6.6,'wait','접수·대기']],[[3.3,'exam'],[3.3,'exam'],[3.3,'exam'],[6.6,'wait','대기']])},
-  lab:()=>{band(0,7,'i',[[9.9,'lab','검사실']],[[6.6,'lab','검사실']]);band(9.6,4,'i',[[5,'shelf','검체'],[2.4,'gap']],[[4,'desk'],[4,'shelf']]);band(15.6,4.4,'o',[[6.6,'wait','채혈 대기'],[4,'desk']],[[3.3,'exam']])},
+  exam:()=>{band(0,6,'i',[],[[3.3,'exam']]);band(8.6,4.2,'i',[[6.6,'wait','대기'],[3.3,'exam'],[3.3,'exam'],[2.4,'gap']],[[6.6,'wait','대기'],[3.3,'exam'],[2.4,'gap']]);band(14.8,5.2,'o',[[3.3,'desk'],[3.3,'exam'],[3.3,'exam'],[6.6,'wait','접수·대기']],[[3.3,'exam'],[3.3,'exam'],[3.3,'exam'],[6.6,'wait','대기']])},
+  lab:()=>{band(0,6.6,'i',[[9.9,'lab','검사실']],[[6.6,'lab','검사실']]);band(9.2,4.4,'i',[[5,'shelf','검체'],[2.4,'gap']],[[4,'desk'],[4,'shelf']]);band(15.6,4.4,'o',[[6.6,'wait','채혈 대기'],[4,'desk']],[[3.3,'exam']])},
   chair:()=>{band(0,6.2,'i',[[13.2,'bay','투석실'],[3.6,'iso','격리 투석']],[[9.9,'bay','투석실']]);band(8.8,4.4,'i',[[6.6,'ns','간호 스테이션'],[4,'shelf','정수·준비']],[[4,'exam'],[4,'shelf']]);band(15.6,4.4,'o',[[6.6,'wait','대기'],[3.3,'exam']],[[3.3,'exam'],[3.3,'desk']])},
   endo:()=>{band(0,6.4,'i',[[5,'or','내시경실'],[5,'or','내시경실'],[3.6,'shelf','세척실']],[[5,'or','내시경실']]);band(9,4.2,'i',[[9,'bay','회복실'],[3.3,'exam']],[[4,'exam'],[4,'shelf']]);band(15.6,4.4,'o',[[6.6,'wait','대기'],[3.3,'desk']],[[3.3,'exam'],[3.3,'exam']])},
   void:()=>{const a=x0+2.6,b=w-5.2;g.push(box(a,Y(2.6,10.6),b,10.6,'vd'));dr.push(`<path class="fl" d="M${f(a)} ${f(Y(2.6))}L${f(a+b)} ${f(Y(13.2))}M${f(a+b)} ${f(Y(2.6))}L${f(a)} ${f(Y(13.2))}"/>`);for(const k of[0,1])fx.push(box(x0+w/2-2.2+k*2.3,Y(13.2,4.6),2.1,4.6,'fx'),...Array.from({length:9},(_,i)=>`<path class="fl" d="M${f(x0+w/2-2.2+k*2.3)} ${f(Y(13.6+i*.48))}h2.1"/>`))},
   gym:()=>{band(0,8.6,'i',[[13,'lab','운동치료실']],[[6.6,'lab','작업치료실']]);band(11.2,8.8,'o',[[3.3,'exam'],[6.6,'wait','대기']],[[3.3,'exam']])},
   shelf:()=>{band(0,5.4,'i',[[6.6,'shelf','약품 창고'],[3.6,'desk']],[[4,'shelf'],[3.6,'desk']]);band(7.6,6.4,'i',[[9,'lab','조제실']],[[5,'lab','무균 조제']]);band(14,6,'',[[7,'wait','투약 대기']],[[6,'wait','대기']])},
   log:()=>{band(0,6,'i',[[6.6,'shelf','검수·창고']],[[6.6,'shelf','창고']],true);band(8.6,6,'i',[[9,'cook','주방']],[[5,'cook','세정']]);band(16.8,3.2,'o',[[4,'desk']],[[4,'shelf']])},
-  office:()=>{band(0,6,'i',[],[[6.6,'desk','사무실'],[3.3,'desk']]);band(8.4,4.4,'i',[[5,'shelf','의무기록'],[2.4,'gap']],[[5,'desk','회의실'],[4,'shelf']]);band(14.8,5.2,'o',[[6.6,'wait','접수·수납']],[[3.3,'desk'],[5,'desk','상담']])},
+  office:()=>{band(0,6,'i',[],[[6.6,'desk','사무실'],[3.3,'desk']]);band(8.6,4.2,'i',[[5,'shelf','의무기록'],[2.4,'gap']],[[5,'desk','회의실'],[4,'shelf']]);band(14.8,5.2,'o',[[6.6,'wait','접수·수납']],[[3.3,'desk'],[5,'desk','상담']])},
+  it:()=>{band(0,6.2,'i',[[9,'shelf','서버실'],[3.6,'desk']],[[5,'shelf','장비']]);band(8.8,4.4,'i',[[6,'desk','운영실'],[2.4,'gap']],[[4,'shelf']]);band(15.6,4.4,'o',[[5,'desk','상담']],[[4,'desk']])},
   cafe:()=>{band(0,7,'i',[[8,'wait','식당']],[[6.6,'wait','편의점']]);band(9.6,10.4,'o',[[6.6,'wait','카페']],[[5,'shelf','매점']])},
   lobby:()=>{const mid=w/2;fx.push(`<path class="ct" d="M${f(x0+mid-2.6)} ${f(Y(13.2))}h5.2"/><path class="ct" d="M${f(x0+mid-2.6)} ${f(Y(13.9))}h5.2"/>`);for(const s of[-1,1]){furn(x0+mid+s*w*.3-2,Y(6,4.2),4,4.2,'wait',1);fx.push(`<circle class="tr" cx="${f(x0+mid+s*w*.42)}" cy="${f(Y(16))}" r=".95"/>`)}
    g.push(box(x0+mid-3.4,Y(0,3.4),6.8,3.4,'op1'));dr.push(`<path class="gap2" d="M${f(x0+mid-2.4)} ${f(Y(3.4))}h4.8"/><path class="ent" d="M${f(x0+mid-2.4)} ${f(Y(3.4))}h4.8"/>`);
@@ -68,26 +71,28 @@ function core(q){const x=q.x*BAY,w=q.n*BAY,[a,b]=CO,h=b-a;let s=box(x,a,w,h,'cb'
   for(const lx of[x+3.2,x+10.4])for(let i=0;i<3;i++)s+=lift(lx,a+.5+i*2.75,2.6,2.75);
   s+=box(x+3.2,a+8.75,2.6,h-8.75,'sh')+box(x+10.4,a+8.75,2.6,h-8.75,'sh');
   s+=box(x+5.8,a,4.6,h,'hl')+gap(x+6.1,b,4);for(const lx of[x+5.8,x+10.4])for(let i=0;i<3;i++)s+=`<path class="ld" d="M${f(lx)} ${f(a+1.2+i*2.75)}v1.35"/>`;
-  s+=lift(x+13,a,3,2.4)+`<path class="ld" d="M${f(x+13.7)} ${a}h1.6"/>`+box(x+16,a,3.8,2.4,'sh')+box(x+13,a+2.4,3.4,h-2.4,'rm')+box(x+16.4,a+2.4,3.4,h-2.4,'rm')+gap(x+14.2,b,1)+gap(x+17.6,b,1);
+  s+=(q.dt?box(x+13,a,3.4,2.4,'sh')+lift(x+16.4,a,3.4,2.4)+`<path class="ld" d="M${f(x+17.3)} ${a}h1.6"/>`:box(x+13,a,6.8,2.4,'sh'))+box(x+13,a+2.4,3.4,h-2.4,'rm')+box(x+16.4,a+2.4,3.4,h-2.4,'rm')+gap(x+14.2,b,1)+gap(x+17.6,b,1);
   for(const k of[0,1])for(let i=0;i<3;i++)s+=box(x+(k?18.9:13.2),a+3+i*1.35,.7,.45,'fx');
   s+=`<text class="ct1" x="${f(x+8.1)}" y="${f(a+h/2)}">승강기홀</text>`}
  else{
-  s+=lift(x,a,3.2,2.4)+`<path class="ld" d="M${f(x+.8)} ${a}h1.6"/>`+stair(x,a+2.4,3.2,h-4.6,0)+box(x,b-2.2,3.2,2.2,'rm')+gap(x+1,b,1.2)+gap(x+1,b-2.2,1.1);
-  for(const lx of[x+3.2,x+10.5])for(let i=0;i<2;i++)s+=lift(lx,a+1+i*4.2,2.7,4.2);
-  for(const lx of[x+3.2,x+10.5])s+=box(lx,a,2.7,1,'sh')+box(lx,a+9.4,2.7,h-9.4,'sh');
-  s+=box(x+5.9,a,4.6,h,'hl')+gap(x+6.2,b,4)+gap(x+6.2,a,4);for(const lx of[x+5.9,x+10.5])for(let i=0;i<2;i++)s+=`<path class="ld" d="M${f(lx)} ${f(a+2.2+i*4.2)}v1.8"/>`;
-  s+=`<text class="ct1" x="${f(x+8.2)}" y="${f(a+h/2-.75)}">침대</text><text class="ct1" x="${f(x+8.2)}" y="${f(a+h/2+.75)}">승강기홀</text>`}
+  const M=(u,v)=>q.m?x+w-u-v:x+u,sx=M(0,3.2),hx=M(5.9,4.6),lx2=[M(3.2,2.7),M(10.5,2.7)];
+  s+=(q.dt?lift(sx,a,3.2,2.4)+`<path class="ld" d="M${f(sx+.8)} ${a}h1.6"/>`:box(sx,a,3.2,2.4,'sh'))+stair(sx,a+2.4,3.2,h-4.6,0)+box(sx,b-2.2,3.2,2.2,'rm')+gap(sx+1,b,1.2)+gap(sx+1,b-2.2,1.1);
+  for(const lx of lx2)for(let i=0;i<2;i++)s+=lift(lx,a+1+i*4.2,2.7,4.2);
+  for(const lx of lx2)s+=box(lx,a,2.7,1,'sh')+box(lx,a+9.4,2.7,h-9.4,'sh');
+  s+=box(hx,a,4.6,h,'hl')+gap(hx+.3,b,4)+gap(hx+.3,a,4);for(const lx of[hx,hx+4.6])for(let i=0;i<2;i++)s+=`<path class="ld" d="M${f(lx)} ${f(a+2.2+i*4.2)}v1.8"/>`;
+  s+=`<text class="ct1" x="${f(hx+2.3)}" y="${f(a+h/2-.75)}">침대</text><text class="ct1" x="${f(hx+2.3)}" y="${f(a+h/2+.75)}">승강기홀</text>`}
  return`<g class="co">${s}${box(x,a,w,h,'cw2')}</g>`}
 
 function shell(L){const W=L*BAY,s=[];s.push(`<path class="ow" d="M0 ${N}H${W}V${S}H0z"/>`);let g='';for(let i=0;i<L*2;i++){const x=i*3.3+.55;g+=`M${f(x)} ${N}h2.2M${f(x)} ${S}h2.2`}for(const x of[0,W])for(let y=N+1;y<S-2;y+=3.3)if(y+2.2<BACK-8||y>11&&y<S-3||y<N+4)g+=`M${x} ${f(y)}v2`;s.push(`<path class="wi0" d="${g}"/><path class="wi" d="${g}"/>`);return s.join('')}
 const cols=L=>{let s='';for(let i=0;i<=L;i++)for(const z of[N,-24.4,-17.8,BACK,ST[1],17.8,24.4,S])s+=box(i*BAY-.4+(i?i===L?-.2:0:.2),z-.4+(z===N?.2:z===S?-.2:0),.8,.8,'cl');return s};
 
 export function floorplan(L,floor,opt={}){
- const W=L*BAY,o=[],C=cores(L),K=opt.cls||(()=>'');
+ const W=L*BAY,o=[],C=cores(L),K=opt.cls||(()=>''),cx=opt.clean??cleanAt(floor);
  o.push(box(0,N,W,S-N,'bg'));
  o.push(box(0,BACK,W,CO[0]-BACK,'bc'),box(0,CO[0],W,CO[1]-CO[0],'bc'),box(0,ST[0],W,ST[1]-ST[0],'st'));
  for(const[a,b]of courts(L)){o.push(`<g class="yd">${box(a,CO[0]+.3,b-a,CO[1]-CO[0]-.6,'yard')}`);const n=Math.max(1,Math.floor((b-a)/4.2));for(let i=0;i<n;i++)o.push(`<circle class="tr" cx="${f(a+(b-a)*(i+.5)/n)}" cy="${i%2?-4.6:-1.4}" r="1.25"/>`);o.push('</g>')}
- for(const[k,side]of[['b',-1],['f',1]])for(const r of floor[k])o.push(dept(r.d,r.x0*BAY,r.n*BAY,side,{cls:K(r.d),u:opt.u}));
+ for(const[k,side]of[['b',-1],['f',1]])for(const r of floor[k])o.push(dept(r.d,r.x0*BAY,r.n*BAY,side,{cls:K(r.d),u:opt.u,hole:side<0&&cx>=r.x0&&cx<r.x0+r.n?(cx-r.x0)*BAY:undefined}));
+ o.push(`<path class="gap2" d="${floor.b.slice(1).map(r=>`M${f(r.x0*BAY)} ${f(N+CL-.9)}v1.8`).join('')}"/>`);if(cx!==undefined)o.push(`<g class="co">${box(cx*BAY,N,3.3,3,'sh')}${lift(cx*BAY,N+3,3.3,3.4)}<path class="ld" d="M${f(cx*BAY+.8)} ${f(N+6.4)}h1.7"/>${box(cx*BAY,N,3.3,6.4,'cw2')}</g>`);
  let en='';for(const r of floor.b){const c=(r.x0+r.n/2)*BAY;en+=`M${f(c-1)} ${BACK}h2`}for(const r of floor.f)if(r.d.type!=='lobby'){const c=(r.x0+r.n/2)*BAY;en+=`M${f(c-1.2)} ${ST[1]}h2.4`}else en+=`M${f(r.x0*BAY+.6)} ${ST[1]}h${f(r.n*BAY-1.2)}`;o.push(`<path class="gap2" d="${en}"/>`);
  o.push(...C.map(core));
  for(const x of[0,W-3.4])o.push(`<g class="co">${stair(x,CO[0],3.4,8,1)}${box(x,-.2,3.4,2.4,'rm')}${gap(x?x+1.1:1.1,ST[0],1.2)}</g>`);
@@ -100,9 +105,9 @@ export function floorplan(L,floor,opt={}){
  if(!opt.over)return`<g class="fp">${o.join('')}</g>`;const nm=[],h=o.join('').replace(/<g class="nmg.*?<\/g>/g,m=>(nm.push(m),''));return`<g class="fp">${h}</g>${opt.over}<g class="fp">${nm.join('')}</g>`}
 
 export const FLOWS=[['er','응급','#e8453a'],['pt','환자·방문객','#1f7fd6'],['st','의료진','#12936a'],['cl','물류·청결','#7a55d1'],['dt','오염','#a5631c']];
-export function flows(L,floor,{up=false}={}){
+export function flows(L,floor,{up=false,clean=cleanAt(floor)}={}){
  const W=L*BAY,V=cores(L).find(q=>q.t==='visit'),B=cores(L).find(q=>q.t==='bed'),mid=r=>(r.x0+r.n/2)*BAY,G=Object.fromEntries(FLOWS.map(q=>[q[0],[]]));
- const lane={er:-10.6,pt:-10.1,st:-9.6,cl:-9.1,dt:-8.6},dx={er:-.9,pt:-.45,st:0,cl:.45,dt:.9},vis=V.x*BAY+8.1,bed=B.x*BAY+8.2,clean=V.x*BAY+14.5,dirty=B.x*BAY+1.6,yb=N+13.6,yf=ST[1]+3.4,Q=4.3;
+ const lane={er:-10.6,pt:-10.1,st:-9.6,cl:-9.1,dt:-8.6},dx={er:-.9,pt:-.45,st:0,cl:.45,dt:.9},vis=V.x*BAY+8.1,bed=B.x*BAY+(B.m?5:8.2),yc=N+CL,DT=cores(L).find(q=>q.dt),dirty=(DT.x+DT.n)*BAY-(DT.m?1.6:1.7),yb=N+13.6,yf=ST[1]+3.4,Q=4.3;
  const gaps=[4.7,...cores(L).map(q=>(q.x+q.n)*BAY+1.3)],near=x=>gaps.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a);
  const go=(k,p,end=1)=>{p=p.filter((q,i)=>!i||q[0]!==p[i-1][0]||q[1]!==p[i-1][1]);G[k].push([p,end])},back=floor.b.filter(r=>r.d.type!=='log'),type=t=>floor.b.find(r=>r.d.type===t),care=r=>!r.d.extra&&['scan','exam','lab','chair','endo','gym'].includes(r.d.type);
  const into=(k,from,list)=>list.forEach(r=>{const x=mid(r)+dx[k];go(k,[...from,[x,lane[k]],[x,yb]])});
@@ -113,7 +118,8 @@ export function flows(L,floor,{up=false}={}){
  for(const r of back.filter(care)){const x=mid(r)+dx.pt,p=near(x)+.5;go('pt',[...st,[p,Q],[p,lane.pt],[x,lane.pt],[x,yb]])}
  const s0=up?[[bed+.8,-4.6],[bed+.8,lane.st]]:[[-3,lane.st]];into('st',s0,back);
  for(const r of floor.f)if(!['lobby','void','cafe'].includes(r.d.type)){const x=mid(r)+dx.st+.6,p=near(x)-.5;go('st',[...s0,[p,lane.st],[p,2.9],[x,2.9],[x,yf]])}
- const lg=type('log');if(lg){const c=mid(lg);go('cl',[[c,N-5],[c,lane.cl],[clean,lane.cl],[clean,-7]]);into('cl',[[c,N-5],[c,lane.cl]],back.filter(r=>!r.d.extra))}else into('cl',[[clean,-7],[clean,lane.cl]],back);
+ const lg=type('log'),lx=clean*BAY+1.65,sx=lg?mid(lg):lx,y0=lg?N-5:N+4.6;if(clean!==undefined){if(lg)go('cl',[[sx,y0],[sx,yc],[lx,yc],[lx,N+4.6]]);
+  for(const r of floor.b)if(r!==lg&&(up||!r.d.extra)){const a=r.x0*BAY,b=a+r.n*BAY,m=!up&&r.d.type==='er'?b-4:mid(r),x=Math.abs(m-sx)<2.5?(sx-a>b-sx?a+3:b-3):m;go('cl',[[sx,y0],[sx,yc],[x,yc]])}}
  for(const r of back.filter(r=>!r.d.extra)){const x=mid(r)+dx.dt;go('dt',[[x,yb],[x,lane.dt],[dirty,lane.dt],[dirty,-7]])}
  if(!up)go('dt',[[dirty,-7],[dirty,lane.dt],[W+3.2,lane.dt],[W+3.2,-24]]);
  const draw=([p,end])=>{const d='M'+p.map(q=>f(q[0])+' '+f(q[1])).join('L'),[a,b]=p.slice(-2),A=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;return[d,end?`<path class="hd" transform="translate(${f(b[0])} ${f(b[1])}) rotate(${f(A)})" d="M1 0L-.7 -.85V.85z"/>`:'']};
