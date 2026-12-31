@@ -1,13 +1,13 @@
-import {createHospital,DEPTS,HUE} from './hospital.js?v=4bcd760f';
-import {BEDS,MUST,PRE,BAY} from './plan.js?v=4bcd760f';
-import {floorplan,flows} from './floorplan.js?v=4bcd760f';
+import {createHospital,DEPTS,HUE} from './hospital.js?v=66e8cd7b';
+import {BEDS,MUST,PRE,BAY} from './plan.js?v=66e8cd7b';
+import {floorplan,flows} from './floorplan.js?v=66e8cd7b';
 const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),sm=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
 const box=$('hero'),stage=$('stage'),says=[...document.querySelectorAll('.say')],kit=$('kit');
 let h;try{h=createHospital(stage,{small:innerWidth<821,still})}catch(e){console.warn(e);stage.remove()}
 if(h){
  const slim=()=>innerWidth<821;
- const V={dept:[.62,.5,980,0,30,2,.09,-.05],home:[.62,.42,840,0,10,4,.07,-.05],plan:[0,1.5702,735,0,0,8,.035,-.045],kit:[.62,.46,960,0,10,2,-.13,.0]},
-  VM={dept:[.62,.52,2050,0,26,0,0,-.12],home:[.62,.5,1900,0,14,4,0,-.1],plan:[0,1.5702,1700,0,0,0,0,-.12],kit:[.62,.5,1900,0,10,4,0,-.27]};
+ const V={dept:[.62,.5,980,0,30,2,.09,-.05],home:[.62,.42,840,0,10,4,.07,-.05],plan:[0,1.5702,735,0,0,8,.035,-.045],kit:[-.62,.46,960,0,10,2,-.13,.0]},
+  VM={dept:[.62,.52,2050,0,26,0,0,-.12],home:[.62,.5,1900,0,14,4,0,-.1],plan:[0,1.5702,1700,0,0,0,0,-.12],kit:[-.62,.5,1900,0,10,4,0,-.27]};
  const lerp=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
  const sheet=$('sheet');let sheetKey='',s=0,turn=0,open=0,openGoal=0,mode='',hover=-1,run=false,last=0,vis=true;
  const prog=()=>still?1:cl(-box.getBoundingClientRect().top/(box.offsetHeight-innerHeight));

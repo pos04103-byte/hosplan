@@ -258,9 +258,10 @@ footer{background:#eaf4fe}footer .big{position:absolute;z-index:-1;right:var(--p
 :is(#chg,#bid) .wo{fill:var(--b);opacity:.5;stroke:#48606c;stroke-width:.1}:is(#chg,#bid) .sh{fill:#8fa0b4}:is(#chg,#bid) .fx{fill:#fff;stroke:#6b7f93;stroke-width:.1}:is(#chg,#bid) .fl,:is(#chg,#bid) .cu{fill:none;stroke:#6b7f93;stroke-width:.1}:is(#chg,#bid) .cu{stroke-dasharray:.4 .3}:is(#chg,#bid) .ct{fill:none;stroke:#48606c;stroke-width:.3}:is(#chg,#bid) .cl{transition:opacity .25s}:is(#chg,#bid):not(.in) .cl{opacity:0}:is(#chg,#bid) .sl{fill:none;stroke:#a9c0cc;stroke-width:.14}:is(#chg,#bid) .su{fill:none;stroke:#fff;stroke-width:.26}#bid .gv{fill:#d5ecd9;stroke:#9cc9a8;stroke-width:.2}#bid .tr{fill:#93cda3;stroke:#5da574;stroke-width:.12}#bid .nm{font-size:1.3px;font-weight:700;fill:#17303d;letter-spacing:-.03em;paint-order:stroke;stroke:#fff;stroke-width:.45px;stroke-linejoin:round}
 @media(max-width:820px){:is(#modeA,#modeB) .tell{display:block}.chgt{margin-top:14px}:is(#modeA,#modeB)>svg{margin-inline:-6px;width:calc(100% + 12px)}}
 .modes article>video{display:block;width:100%;height:auto;aspect-ratio:1.6;background:#fff;filter:brightness(1.015)}@media(max-width:820px){.modes article>video{margin-inline:calc(var(--pad)*-1);width:100vw;max-width:none}}
-.say h2,.say p{text-shadow:0 0 22px #fff,0 0 10px #fff,0 0 4px #fff}
+.story .say{left:calc(var(--pad) - 26px);bottom:clamp(20px,4vh,44px);padding:24px 30px 22px 26px;background:rgba(255,255,255,.93);box-shadow:0 10px 34px rgba(20,44,84,.2)}.story .say h2{font-size:clamp(34px,4.2vw,66px)}.story .say p,.story .say .key{color:#1b3560}
+@media(max-width:820px){.story .say{left:12px;right:12px;bottom:14px;padding:16px 16px 15px}.story .say p{line-height:1.45}}
 </style>
-<link rel="stylesheet" href="floorplan.css?v=4bcd760f">
+<link rel="stylesheet" href="floorplan.css?v=66e8cd7b">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 </head><body>
 <header class="top"><a class="logo" href="#top" aria-label="처음으로"><svg viewBox="4 4 40 40" width="28" height="28" aria-hidden="true" fill="#1f7fd6"><path fill-rule="evenodd" d="M4 4h13v12.200a10.500 10.500 0 0 1 14 0V4h13v40H31V31.800a10.500 10.500 0 0 1-14 0V44H4zM24 18.400a5.600 5.600 0 1 0 0 11.200a5.600 5.600 0 0 0 0-11.200z"/></svg>HOSPLAN</a><nav aria-label="바로 가기"><a href="#hero">조립 과정</a><a href="#compose">병원 구성</a><a href="#modes">공모와 변경</a><a href="#real">프로그램</a></nav><a class="ask" href="#contact">연락하기</a></header>
@@ -337,7 +338,7 @@ footer{background:#eaf4fe}footer .big{position:absolute;z-index:-1;right:var(--p
 <div class="me" id="me" hidden><span>만든 사람 <b id="mname"></b> <b id="mnameEn"></b></span><span id="flinks"></span></div>
 <p class="note">첫 화면의 병원과 부서 모형, 장비는 이해를 돕는 컨셉 모형이며, 실제 건물이나 프로그램 결과물이 아닙니다.</p></div></footer>
 
-<script src="config.js?v=4bcd760f"></script>
+<script src="config.js?v=66e8cd7b"></script>
 <script>{
 const $=i=>document.getElementById(i),S=window.SITE||{},still=matchMedia('(prefers-reduced-motion:reduce)'),lim=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const D=[
@@ -491,9 +492,9 @@ else if(S.mock)near.innerHTML=NE.map(e=>`<figure><div class="app ${stage(4)}"><d
 near.hidden=!near.childElementCount;
 for(const[items,list]of[[S.cases,'caseList'],[S.projects,'list']])if(items?.length){$(list).closest('section').hidden=false;for(const w of items){const a=el('article');if(w.image)a.append(el('img',{src:w.image,alt:w.title,loading:'lazy'}));a.append(el('h3',{textContent:w.title}),el('p',{textContent:w.text||''}));$(list).append(a)}}
 }</script>
-<script type="module" src="story.js?v=4bcd760f"></script>
-<script type="module" src="bid.js?v=4bcd760f"></script>
-<script type="module" src="change.js?v=4bcd760f"></script>
+<script type="module" src="story.js?v=66e8cd7b"></script>
+<script type="module" src="bid.js?v=66e8cd7b"></script>
+<script type="module" src="change.js?v=66e8cd7b"></script>
 <script>document.querySelectorAll('.modes video').forEach(v=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches){v.controls=true;return}new IntersectionObserver(e=>e.at(-1).isIntersecting?v.play().catch(()=>{v.controls=true}):v.pause(),{threshold:.25}).observe(v)})</script>
-<script src="glow_blue.js?v=4bcd760f"></script>
+<script src="glow_blue.js?v=66e8cd7b"></script>
 </body></html>

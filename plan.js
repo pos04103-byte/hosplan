@@ -18,7 +18,7 @@ function fill(list,L,spare,x0=0){
  let x=x0;return out.map(r=>{const q={...r,x0:x};x+=r.n;return q})}
 export function plan(on,beds){
  on=new Set([...on,...MUST]);const two=beds>240,wf=beds/(two?80:40),pick=l=>DEPTS.filter(d=>d.lv===l&&on.has(d.id)),LOBBY=extra('lobby','로비',3,'lobby');
- const back=[3,18,4,20,19].filter(i=>on.has(i)).map(i=>DEPTS[i]);
+ const back=[3,18,4,19,20].filter(i=>on.has(i)).map(i=>DEPTS[i]);
  const F=[{lv:0,b:back,f:[]}];
  for(const l of[1,2]){const a=pick(l);F.push({lv:l,b:a.filter(d=>d.row==='b'),f:a.filter(d=>d.row==='f'),all:a})}
  const need=Math.max(two?16:10,sum(back)*.9,6+DEPTS[6].w*.55,...F.slice(1).map(q=>Math.max(sum(q.b),sum(q.f))*.9));

@@ -19,3 +19,4 @@
 .fw path{fill:none;stroke-linejoin:round;stroke-linecap:round}.fw .wh{stroke:#fff;stroke-width:.72;opacity:.85}.fw .wl{stroke:var(--c);stroke-width:.4}.fw .hd{fill:var(--c);stroke:#fff;stroke-width:.14}.fw .w-dt .wl{stroke-dasharray:1.1 .7}
 [data-w=er] .fw>:not(.w-er),[data-w=pt] .fw>:not(.w-pt),[data-w=st] .fw>:not(.w-st),[data-w=cl] .fw>:not(.w-cl),[data-w=dt] .fw>:not(.w-dt){display:none}
 :is([data-w=er],[data-w=pt],[data-w=st],[data-w=cl],[data-w=dt]) .fw .wl{stroke-width:.62}:is([data-w=er],[data-w=pt],[data-w=st],[data-w=cl],[data-w=dt]) .fw .wh{stroke-width:1.05}
+.fp .dw{fill:none;stroke:var(--w);stroke-width:.46;stroke-linejoin:miter}.fp .ent.dt{stroke:#a5631c}
