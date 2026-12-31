@@ -20,3 +20,8 @@
 [data-w=er] .fw>:not(.w-er),[data-w=pt] .fw>:not(.w-pt),[data-w=st] .fw>:not(.w-st),[data-w=cl] .fw>:not(.w-cl),[data-w=dt] .fw>:not(.w-dt){display:none}
 :is([data-w=er],[data-w=pt],[data-w=st],[data-w=cl],[data-w=dt]) .fw .wl{stroke-width:.62}:is([data-w=er],[data-w=pt],[data-w=st],[data-w=cl],[data-w=dt]) .fw .wh{stroke-width:1.05}
 .fp .dw{fill:none;stroke:var(--w);stroke-width:.46;stroke-linejoin:miter}.fp .ent.dt{stroke:#a5631c}
+
+.ks{--k:var(--w,#34505f)}.ks .a{fill:#fff;stroke:var(--k);stroke-width:.24}.ks .v{fill:#d8e6f5;stroke:var(--k);stroke-width:.24}.ks .s{fill:#8fa8cb;stroke:var(--k);stroke-width:.14}.ks .w{fill:var(--k)}.ks .t{fill:none;stroke:var(--k);stroke-width:.07}.ks .u{fill:none;stroke:#1f7fd6;stroke-width:.17}.ks .g{fill:none;stroke:#fff;stroke-width:.34}.ks .o{fill:none;stroke:var(--k);stroke-width:.09}
+:is(#chg,#bid) .ha{fill:#fff}:is(#chg,#bid) .wc{fill:#eaf0f4;stroke:#34505f;stroke-width:.2}
+.gray .ks .s{fill:#b9c2cd}.gray .ks .v{fill:#e6eaef}.gray .ks .u{stroke:#8593a5}
+#modeA #bid{max-width:820px;margin-inline:auto}#bidS{fill:#eaf4ec;stroke:#8fbf9d;stroke-width:.35;stroke-dasharray:1.6 1}#bid #bidF,#bid #bidC{transition:opacity .3s}#bid:not(.in) #bidF,#bid:not(.in) #bidC{opacity:0}

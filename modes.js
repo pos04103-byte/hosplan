@@ -1,5 +1,5 @@
-import {plan,PRE,BAY} from './plan.js?v=66e8cd7b';
-import {floorplan,flows,FLOWS,tone,label,cores,cleanAt,N,S} from './floorplan.js?v=66e8cd7b';
+import {plan,PRE,BAY} from './plan.js?v=953473a8';
+import {floorplan,flows,FLOWS,tone,label,cores,cleanAt,N,S} from './floorplan.js?v=953473a8';
 const $=i=>document.getElementById(i),slim=innerWidth<821,U=slim?3.3:2.2;
 const box=(x,y,w,h,c)=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 const steps=(root,go)=>{const b=[...root.querySelectorAll('[data-s]')];const set=k=>{b.forEach((e,q)=>e.setAttribute('aria-pressed',q===k));go(k)};b.forEach((e,k)=>e.onclick=()=>set(k));return set};

@@ -1,6 +1,6 @@
-import {createHospital,DEPTS,HUE} from './hospital.js?v=66e8cd7b';
-import {BEDS,MUST,PRE,BAY} from './plan.js?v=66e8cd7b';
-import {floorplan,flows} from './floorplan.js?v=66e8cd7b';
+import {createHospital,DEPTS,HUE} from './hospital.js?v=953473a8';
+import {BEDS,MUST,PRE,BAY} from './plan.js?v=953473a8';
+import {floorplan,flows} from './floorplan.js?v=953473a8';
 const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),sm=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
 const box=$('hero'),stage=$('stage'),says=[...document.querySelectorAll('.say')],kit=$('kit');
 let h;try{h=createHospital(stage,{small:innerWidth<821,still})}catch(e){console.warn(e);stage.remove()}

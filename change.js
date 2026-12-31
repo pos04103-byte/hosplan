@@ -1,4 +1,4 @@
-import {art,steps,cab} from './rooms.js?v=66e8cd7b';
+import {art,stairs,cab,SW,SL} from './rooms.js?v=953473a8';
 const W=90,H=54,F=12,S1=15.5,C1=27,B=30,LB=[28,46],$=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
 const D={er:['응급부','응급부','e'],im:['영상의학과','영상\n의학과','m'],lab:['진단검사의학과','진단검사\n의학과','p'],en:['내시경부','내시경부','p'],hd:['인공신장부','인공\n신장부','p'],re:['재활치료부','재활\n치료부','p'],hc:['건강검진부','건강\n검진부','o'],
  im1:['내과','내과','o'],os:['정형외과','정형\n외과','o'],ey:['안과','안과','o'],en1:['이비인후과','이비인\n후과','o'],sk:['피부과','피부과','o'],ph:['약제부','약제부','s'],cs:['중앙공급부','중앙\n공급부','s'],of:['원무','원무','a'],mr:['의무기록실','의무\n기록실','a']};
@@ -16,10 +16,14 @@ const rooms=(id,q)=>art(id,q.x,q.y,q.w,q.h,!q.y).svg;
 
 function base(fl){const o=[rect(0,0,W,H,'bg'),rect(0,F,W,S1-F,'st'),rect(LB[0],0,LB[1]-LB[0],S1,'st'),rect(LB[0],S1,LB[1]-LB[0],C1-S1,'st')];
  if(fl)o.push(rect(LB[0]+1.6,1.6,LB[1]-LB[0]-3.2,F-2.4,'vo'),`<path class="vx" d="M${LB[0]+1.6} 1.6L${LB[1]-1.6} ${F-.8}M${LB[1]-1.6} 1.6L${LB[0]+1.6} ${F-.8}"/>`);
- o.push(rect(9,S1+.8,8.5,C1-S1-1.6,'gd'),rect(56,S1+.8,8.5,C1-S1-1.6,'gd'),rect(72.500,S1+.8,8.5,C1-S1-1.6,'gd'));
- for(const[x,y,w,h]of[[1,S1+1,6.4,4],[1,S1+6.2,6.4,4.3],[19,S1+1,3.6,9.5],[23.200,S1+1,3.600,4.500],[23.200,S1+6,3.600,4.500],[33,S1+2.2,3.700,3.200],[37.300,S1+2.2,3.700,3.200],[33,S1+5.700,3.700,3.200],[37.300,S1+5.700,3.700,3.200],[47.500,S1+1,3.6,9.5],[51.700,S1+1,2.8,9.5],[66.200,S1+1,4.6,4.500],[66.200,S1+6,4.600,4.500],[82.600,S1+1,6.4,4],[82.600,S1+6.2,6.4,4.3]])o.push(rect(x,y,w,h,'co')+(w>6||h>9?steps:cab)(x,y,w,h));
+ for(const[a,b]of[[SW+2.6,17],[56.6,64.4],[73.2,W-SW-2.6]])o.push(rect(a,S1+.8,b-a,C1-S1-1.6,'gd'));
+ for(const x of[0,18.2,46,W-SW])o.push(stairs(x,S1,-1),rect(x,S1+SL,SW,C1-S1-SL,'sh'));
+ for(const x of[23.8,68.6])o.push(rect(x,S1,3.4,C1-S1,'ha'));
+ for(const x of[21.2,66])o.push(rect(x,S1,2.6,C1-S1,'sh'),...[0,1].map(i=>rect(x,S1+1.6+i*4.2,2.6,4.2,'co')+cab(x,S1+1.6+i*4.2,2.6,4.2)));
+ for(const x of[32.4,39])o.push(...[0,1,2].map(i=>rect(x,S1+1.6+i*2.8,2.6,2.8,'co')+cab(x,S1+1.6+i*2.8,2.6,2.8)));
+ for(const x of[49,52.3])o.push(rect(x,S1,3.3,C1-S1,'wc'),`<path class="d" d="M${x+1.1} ${S1}h1.1"/>`,...[0,1,2,3].map(i=>rect(x+(x<50?.25:2.05),S1+3+i*2,1,1.3,'fx')));
  return o.join('')}
-const cols=()=>{let s='';for(let i=0;i<=10;i++)for(const y of[0,F,B,41,H])s+=rect(Math.min(W-.9,Math.max(0,i*9-.45)),Math.min(H-.9,Math.max(0,y-.45)),.9,.9,'cl');return s};
+const cols=()=>{let s='';for(let i=0;i<=10;i++)for(const y of[0,F,B,41,H])if(y!==F||i*9<=LB[0]||i*9>=LB[1]-1)s+=rect(Math.min(W-.9,Math.max(0,i*9-.45)),Math.min(H-.9,Math.max(0,y-.45)),.9,.9,'cl');return s};
 const MY=-7.6;
 const gate=(x,y,t,c,side,z=3.1)=>{const w=t.length*z*.95+3;return side?`<g class="gt ${c}"><path d="M${x+5.4} ${y}h-3.4"/><path class="ah" d="M${x+.9} ${y}l2.6-1.7v3.4z"/><rect x="${x+5.4}" y="${y-2.6}" width="${w}" height="5.2" rx="2.6"/><text x="${x+5.4+w/2}" y="${y}" style="font-size:${z}px">${t}</text></g>`:`<g class="gt ${c}"><path d="M${x} ${MY+2.5}V-3"/><path class="ah" d="M${x} -.9l-1.700-2.600h3.400z"/><rect x="${x-w/2}" y="${MY-2.7}" width="${w}" height="5.200" rx="2.600"/><text x="${x}" y="${MY}" style="font-size:${z}px">${t}</text></g>`};
 

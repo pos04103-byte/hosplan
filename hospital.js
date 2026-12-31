@@ -1,8 +1,8 @@
 import * as T from 'three';
-import * as Z from './real.js?v=66e8cd7b';
-import {plan,DEPTS,BAY,PRE} from './plan.js?v=66e8cd7b';
-import {cores,courts as yards} from './floorplan.js?v=66e8cd7b';
-import {letters} from './sign.js?v=66e8cd7b';
+import * as Z from './real.js?v=953473a8';
+import {plan,DEPTS,BAY,PRE} from './plan.js?v=953473a8';
+import {cores,courts as yards} from './floorplan.js?v=953473a8';
+import {letters} from './sign.js?v=953473a8';
 export {DEPTS};
 export const HUE={care:'#4ea3fe',test:'#1f7fd6',op:'#324679',help:'#a9cdf3',ward:'#ffffff',lobby:'#ffffff'};
 const X0=-52.8,D=20,ZR=21,H=5,WH=4,W='#ffffff',GAP=21,WD=27.6,WZ=-3;
@@ -86,8 +86,9 @@ export function createHospital(canvas,{small=false,still=false}={}){
  const board=(w,h,draw)=>{const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w);draw(c.getContext('2d'),c.width,c.height);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:tx,transparent:true,roughness:.6}));m.castShadow=false;return m};
  const FONT=k=>'800 '+k+'px Pretendard,"Malgun Gothic",sans-serif';
  const sign=(txt,w,h,bg,fg,cross)=>board(w,h,(g,a,b)=>{g.fillStyle=bg;g.fillRect(0,0,a,b);g.fillStyle=fg;let x=a/2;if(cross){const r=b*.3,q=b*.72;g.fillStyle=cross;g.fillRect(q-r,b/2-r*.36,2*r,r*.72);g.fillRect(q-r*.36,b/2-r,r*.72,2*r);g.fillStyle=fg;x=(a+q+r)/2}g.font=FONT(b*.62);g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x,b*.54)});
- const nameWall=TW=>{const g=new T.Group,{geo,w}=letters('OO종합병원',2.5,.42),z=WD/2+.1,bw=w+5.6,x=TW/2-bw/2-2.2,B=new Bag,K=new Bag;B.b(x,.02,z,bw,WH-.04,.5,'#f7f9fa');g.add(B.mesh());
-  const m=new T.Mesh(geo,mat({color:'#1c4f9c',roughness:.42}));m.position.set(x+1.7,WH/2-.02,z+.27);m.castShadow=true;g.add(m);const c=x-w/2-.55;K.b(c,WH/2-.95,z+.46,.62,1.9,.42,'#1f9d63').b(c,WH/2-.31,z+.46,1.9,.62,.42,'#1f9d63');g.add(K.mesh(box,mat({roughness:.45})));return g};
+ const nameRoof=TW=>{const S=3,g=new T.Group,{geo,w}=letters('OO종합병원',S,.42),z=WD/2-.35,y0=WH+1.5,x=TW/2-w/2-2.6,x0=x-w/2-2.9,x1=x+w/2+.3,B=new Bag,K=new Bag;
+  B.b((x0+x1)/2,y0-.16,z,x1-x0,.16,.3,'#7d8890').b((x0+x1)/2,y0+S*.62,z-.32,x1-x0,.12,.12,'#7d8890');for(let i=0;i<=6;i++){const p=x0+.2+(x1-x0-.4)*i/6;B.b(p,WH,z-.32,.14,y0-WH+S*.7,.14,'#7d8890')}g.add(B.mesh());
+  const m=new T.Mesh(geo,mat({color:'#1c4f9c',roughness:.42}));m.position.set(x,y0+S/2,z);m.castShadow=true;g.add(m);const c=x-w/2-1.55,h=y0+S/2;K.b(c,h-1.05,z+.1,.7,2.1,.42,'#1f9d63').b(c,h-.35,z+.1,2.1,.7,.42,'#1f9d63');g.add(K.mesh(box,mat({roughness:.45})));g.userData.fin=1;g.userData.x0=x0;return g};
  const pad=u=>board(u,u,(g,a)=>{g.fillStyle='#59636c';g.fillRect(0,0,a,a);g.strokeStyle='#ffffff';g.lineWidth=a*.022;g.strokeRect(a*.04,a*.04,a*.92,a*.92);g.strokeStyle='#ffd23e';g.beginPath();g.arc(a/2,a/2,a*.36,0,7);g.stroke();g.fillStyle='#ffffff';g.fillRect(a*.36,a*.31,a*.07,a*.38);g.fillRect(a*.57,a*.31,a*.07,a*.38);g.fillRect(a*.4,a*.465,a*.2,a*.07)});
 
  const RIM=u=>1.6+9.6*Math.pow(Math.max(0,1-Math.pow(Math.abs(u),2.3)),.62),TOP=(u,v)=>4.75+.95*Math.exp(-Math.pow(u*2.1,2))*v+.55*Math.pow(Math.abs(u),2)*(1-v)-.35*Math.sin(Math.abs(u)*Math.PI)*v,THK=(u,v)=>.62-.4*v;
@@ -188,16 +189,15 @@ export function createHospital(canvas,{small=false,still=false}={}){
    for(const x of[a-.12,b+.12]){F.b(x,0,0,.24,.4,10.4,W).b(x,WH-.75,0,.24,.75,10.4,W);G2.b(x,.4,0,.12,WH-1.15,10.4,GL);for(let i=0;i<4;i++)F.b(x,.4,-5.1+i*3.4,.26,WH-1.15,.12,W)}}};
   for(let i=0;i<P.ward.n;i++){const g=new T.Group,bm=tpl.B.mesh(),sh=shell(TW,WH,['N','S','E','W'],'#4ea3fe',5,WD),roof=new T.Group,top=i===P.ward.n-1,G=new Bag;
    if(VO.length){const F=new Bag,G2=new Bag;wells(F,G2);sh.add(F.mesh(),G2.mesh(box,glassW))}
-   if(!i)sh.add(nameWall(TW));
    for(const f of[-1,1])G.b(0,WH-.5,f*9.5,TW,.5,8.6,W);for(const[a,b]of solid(TW,VO))G.b((a+b)/2,WH-.5,0,b-a,.5,10.4,W);
-   if(top){const FN=new Bag,P0=[],n=Math.floor((TW-4)/2.3);
+   if(top){const NM=nameRoof(TW),FN=new Bag,P0=[],n=Math.floor((TW-4)/2.3);
      for(const f of[-1,1])FN.b(0,WH,f*9.4,TW-.6,.12,8.2,'#c3c8ca').b(0,WH,f*(WD/2-.15),TW,1.1,.3,W).b(f*(TW/2-.15),WH,0,.3,1.1,WD,W);for(const[a,b]of solid(TW,VO))FN.b((a+b)/2,WH,0,b-a,.12,10.6,'#c3c8ca');
      for(const[a,b]of VO){for(const z of[-5.35,5.35])FN.b((a+b)/2,WH,z,b-a+.6,1,.3,W);for(const x of[a-.15,b+.15])FN.b(x,WH,0,.3,1,10.7,W)}
      for(const q of CR0){const w=q.b-q.a,m=(q.a+q.b)/2,lw=w*.6,sw=w*.3,x1=m+w*.17,x2=m-w*.32;FN.b(x1,WH,0,lw,3.6,8.4,W).b(x1,WH+3.6,0,lw+.3,.25,8.7,'#aab2b8').b(x2,WH,-.6,sw,2.9,6.6,'#e6e9ea').b(x2,WH+2.9,-.6,sw+.3,.22,6.9,'#aab2b8').b(x2,WH+.1,2.76,1.2,2.2,.1,'#55606b').b(x1,WH+1.5,4.24,lw*.6,1.2,.1,'#7f8a94').b(x1,WH+3.85,-1.4,1.8,.8,1.8,'#c9ced2')}
-     for(let k=0;k<n;k++){const x=-TW/2+2+(TW-4)*(k+.5)/n;if(HP&&Math.abs(x-(HP.a+HP.b)/2)<HU/2+1.5)continue;for(const z of[-11.4,-7.7,7.5,11.1]){if(z<-11&&k%12>8)continue;P0.push([x,WH+.15,z,(TW-4)/n-.06,3.3])}}
+     for(let k=0;k<n;k++){const x=-TW/2+2+(TW-4)*(k+.5)/n;if(HP&&Math.abs(x-(HP.a+HP.b)/2)<HU/2+1.5)continue;for(const z of[-11.4,-7.7,7.5,11.1]){if(z<-11&&k%12>8||z>0&&x>NM.userData.x0-1.5)continue;P0.push([x,WH+.15,z,(TW-4)/n-.06,3.3])}}
      for(let k=0;k<n;k+=12){const x=-TW/2+2+(TW-4)*(k+10.5)/n;if(x<TW/2-3&&!(HP&&Math.abs(x-(HP.a+HP.b)/2)<HU/2+3))plant(FN,x,WH+.1,-11.2)}
      if(HP){const x=(HP.a+HP.b)/2,y=WH+4.9;for(const a of[-1,1])for(const b of[-1,1])FN.b(x+a*(HU/2-1.2),WH,b*(HU/2-1.2),.5,4.9,.5,'#7d8890');FN.b(x,y,0,HU,.5,HU,'#8c969e').b(x,y-.1,0,HU+2.4,.12,HU+2.4,'#c3cbd1');const m=pad(HU-.6);m.rotation.x=-Math.PI/2;m.position.set(x,y+.53,0);const k=new T.Group;k.add(m);k.userData.fin=1;roof.add(k)}
-     const m=FN.mesh(box,topMat()),v=pv(P0);m.userData.fin=v.userData.fin=1;roof.add(m,v);}
+     const m=FN.mesh(box,topMat()),v=pv(P0);m.userData.fin=v.userData.fin=1;roof.add(m,v,NM);}
    roof.add(G.mesh(box,topMat()));g.add(bm,sh,roof);const fr=frame(TW-.06,WH,WD);g.add(fr);const pk='w'+(P.ward.two?2:1)+i,o=old.get(pk);add(g,4,first?.9+P.pod*1.1+i*.22:o?-99:clock+i*.05,{key:pk,ward:true,shell:sh,roof,frame:fr,inst:[bm],i,n:P.ward.n,x:tx,z:WZ,base:i*WH})}
   add(entrance(-23.1),1,first?3.4:-99,{canopy:true});
   {const B=new Bag;B.b(-58.6,4.6,-21,11.6,.5,12.4,W).b(-58.6,4.2,-14.7,11.6,1.3,.25,'#ff4b3e').b(-64.5,4.2,-21,.25,1.3,12.4,'#ff4b3e');for(const z of[-26.6,-15.4])B.b(-64,Y,z,.3,4.9,.3,'#5b6b84');const eg=new T.Group,es=sign('응급의료센터',11.4,1.7,'#e5392f','#ffffff');es.position.set(-58.6,5.5,-14.5);eg.add(B.mesh(),es);add(eg,1,first?1.9:-99,{key:'er',canopy:true})}
