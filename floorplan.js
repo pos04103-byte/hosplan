@@ -1,4 +1,4 @@
-import {fit,stairs,SW,SL} from './rooms.js?v=953473a8';
+import {fit,stairs,SW,SL} from './rooms.js?v=6293ae53';
 export const BAY=6.6,ST=[2.2,11],CO=[-8.2,2.2],BACK=-11,N=-31,S=31;
 const ER={x:1,n:1,t:'er'};export const cores=L=>L>=16?[ER,{x:3,n:3,t:'visit'},{x:7,n:2,t:'bed'},{x:11,n:3,t:'visit',dt:1}]:[ER,{x:3,n:3,t:'visit'},{x:7,n:2,t:'bed',dt:1,m:1}];
 const CL=7.6;export const cleanAt=floor=>floor.b.find(r=>r.d.type==='log')?.x0;
