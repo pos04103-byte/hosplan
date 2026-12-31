@@ -1,6 +1,6 @@
-import {createHospital,DEPTS,HUE} from './hospital.js?v=439312b9';
-import {BEDS,MUST,PRE,BAY} from './plan.js?v=439312b9';
-import {floorplan,flows} from './floorplan.js?v=439312b9';
+import {createHospital,DEPTS,HUE} from './hospital.js?v=4bcd760f';
+import {BEDS,MUST,PRE,BAY} from './plan.js?v=4bcd760f';
+import {floorplan,flows} from './floorplan.js?v=4bcd760f';
 const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),sm=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
 const box=$('hero'),stage=$('stage'),says=[...document.querySelectorAll('.say')],kit=$('kit');
 let h;try{h=createHospital(stage,{small:innerWidth<821,still})}catch(e){console.warn(e);stage.remove()}
@@ -15,7 +15,7 @@ if(h){
   const[a,b]=h.proj(-53.8,-32),[c,d]=h.proj(-52.8+P.L*BAY+1,32);Object.assign(sheet.style,{left:a+'px',top:b+'px',width:c-a+'px',height:d-b+'px'})};
  const scene=()=>{const K=slim()?VM:V,a=sm(.14,.32,s),b=sm(.5,.62,s),c=sm(.76,.88,s);let v=lerp(K.dept,K.home,a);v=lerp(v,K.plan,b);v=lerp(v,K.kit,c);if(s>.88){v[2]*=1+.42*open;v[4]+=38*open}
   const free=b>0&&c<1?0:1;Object.assign(h.view,{az:v[0]+turn*free,el:v[1],dist:v[2],tx:v[3],ty:v[4],tz:v[5],ox:v[6],oy:v[7]});
-  h.state.loose=1-sm(.13,.33,s);h.state.only=sm(.47,.6,s)*(1-sm(.75,.86,s));h.state.open=s>.89?open:0;
+  h.state.loose=1-sm(.13,.29,s);h.state.clad=sm(.24,.42,s);h.state.site=sm(.1,.18,s)*(1-sm(.42,.47,s));h.state.only=sm(.47,.6,s)*(1-sm(.75,.86,s));h.state.open=s>.89?open:0;
   const on=s<.13?0:s>.27&&s<.46?1:s>.58&&s<.75?2:-1;says.forEach((e,i)=>e.classList.toggle('on',i===on));kit.classList.toggle('on',s>.9);sheetTo(sm(.6,.645,s)*(1-sm(.72,.755,s)));mode=s<.33?'loose':s>.61&&s<.75?'plan':s>.9?'kit':''};
  const names=$('names');names.innerHTML=DEPTS.map(d=>`<span style="--c:${HUE[d.kind]}">${d.name}</span>`).join('');const tags=[...names.children];
  const keep=tags.map(()=>null);
