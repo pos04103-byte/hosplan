@@ -1,7 +1,7 @@
-import {art,stairs,cab,SW,SL} from './rooms.js?v=6293ae53';
+import {art,stairs,cab,SW,SL} from './rooms.js?v=e257fd55';
 const W=90,H=54,F=12,S1=15.5,C1=27,B=30,LB=[28,46],$=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
 const D={er:['응급부','응급부','e'],im:['영상의학과','영상\n의학과','m'],lab:['진단검사의학과','진단검사\n의학과','p'],en:['내시경부','내시경부','p'],hd:['인공신장부','인공\n신장부','p'],re:['재활치료부','재활\n치료부','p'],hc:['건강검진부','건강\n검진부','o'],
- im1:['내과','내과','o'],os:['정형외과','정형\n외과','o'],ey:['안과','안과','o'],en1:['이비인후과','이비인\n후과','o'],sk:['피부과','피부과','o'],ph:['약제부','약제부','s'],cs:['중앙공급부','중앙\n공급부','s'],of:['원무','원무','a'],mr:['의무기록실','의무\n기록실','a']};
+ im1:['내과','내과','o'],os:['정형외과','정형\n외과','o'],ey:['안과','안과','o'],en1:['이비인후과','이비인\n후과','o'],sk:['피부과','피부과','o'],ph:['약제부','약제부','s'],cs:['중앙공급부','중앙\n공급부','s'],of:['원무부','원무부','a'],mr:['의무기록실','의무\n기록실','a']};
 const HUE={e:['#ffb3a0','#ffd9cf'],m:['#b4c4f5','#dbe3fb'],p:['#d3c3ec','#e9dff6'],o:['#a5dece','#d2efe6'],s:['#f5d792','#fbecc8'],a:['#cfd6dd','#e6eaee']};
 const SET=[
  ['지금','지금 쓰는 1층과 2층입니다.',[[['ph',16],['of',12]],[['im1',22],['os',22]],[['cs',14],['lab',22],['im',28],['er',26]],[['ey',14],['en1',14]],[['sk',14],['hc',30]],[['mr',20],['re',26],['en',20],['hd',24]]]],
@@ -41,7 +41,7 @@ if(svg){
   const fl=n=>`<g transform="translate(${off[n]})">${base(n)}<g class="ti"><text x="0" y="${MY}">${n+1}층</text></g>${n?'':gate(40.5,0,'주출입구','bl',0,tall?4:3.1)}${n?'':gate(W,B+6,'응급','rd',1,tall?3.8:3.1)}</g>`;
   const top=n=>`<g transform="translate(${off[n]})">${cols()}${rect(0,0,W,H,'ow')}${n?'':`<path class="op" d="M37.6 0h5.8M${W} ${B+4}v4"/>`}</g>`;
   svg.innerHTML=fl(0)+fl(1)+'<g id="chgD"></g>'+top(0)+top(1)+'<g id="chgT"></g>';G={};
-  for(const id in D){const g=document.createElementNS(NS,'g'),t=document.createElementNS(NS,'g');g.setAttribute('class','dp');t.setAttribute('class','lb');g.style.setProperty('--a',HUE[D[id][2]][0]);g.style.setProperty('--b',HUE[D[id][2]][1]);g.innerHTML='<rect class="bx"/><g class="rs"></g><rect class="fr"/>';$('chgD').append(g);$('chgT').append(t);G[id]={g,t,b:g.children[0],r:g.children[1],fr:g.children[2]}}
+  for(const id in D){const g=document.createElementNS(NS,'g'),t=document.createElementNS(NS,'g');g.setAttribute('class','dp');t.setAttribute('class','lb');g.style.setProperty('--a',HUE[D[id][2]][0]);g.style.setProperty('--b',HUE[D[id][2]][1]);g.innerHTML='<rect class="bx"/><rect class="fr"/><g class="rs"></g>';$('chgD').append(g);$('chgT').append(t);G[id]={g,t,b:g.children[0],r:g.children[2],fr:g.children[1]}}
   settle(cur)};
  const frame=(id,q)=>{const[x,y,w,h]=abs(q),r=G[id].fr;[['x',x],['y',y],['width',w],['height',h]].forEach(([k,v])=>r.setAttribute(k,f(v)))};
  const settle=(k,from)=>{const P=place(k);for(const i in G)$('chgT').append(G[i].t);for(const id in P){put(id,...abs(P[id]));frame(id,P[id])}fill(k,from);svg.classList.add('in');cur=base0=k;say(k)};

@@ -1,4 +1,4 @@
-export const SPEC=JSON.parse(atob("eyJvciI6WzUsMS42LDQ0XSwiYW5naW8iOls2LjYsMS4zNSw1MF0sImN0IjpbNS4xLDEuNSwzOF0sIm1yaSI6WzUuOSwxLjYsNDRdLCJ4ciI6WzQuMSwxLjUsMjddLCJjaGVzdCI6WzMuNywxLjUsMThdLCJtYW1tbyI6WzIuOSwxLjUsMTVdLCJibWQiOlsyLjksMS43NSwxNV0sInVzIjpbMi41LDEuNywxNF0sImVuZG8iOlsyLjg1LDEuOSwyNF0sInJlc3VzIjpbMy44NSwxLjUsMzRdLCJ0cmVhdCI6WzIuNzUsMS43NSwxN10sImlzbyI6WzIuODUsMS45LDIyXSwiYmlydGgiOlszLjUsMS45LDI2XSwiZXhhbSI6WzIuNywxLjgsMTZdLCJkZXNrIjpbMi40LDEuOSwxOF0sInN0b3JlIjpbMiwxLjksMTVdLCJjdGwiOlsyLjIsMS45LDE0XSwid2MiOlsyLDEuOSwxNF0sImJheSI6WzMsMi4xLDM2XSwiZGlhbCI6WzQsMi4yLDkwXSwibGFiIjpbMy42LDEuOSw0Nl0sImd5bSI6WzQuNiwyLjIsMTEwXSwiY29vayI6WzMuNiwyLDUwXSwibnMiOlsyLjgsMi40LDMyXSwid2FpdCI6WzIuOCwzLDM0XSwiZ2FwIjpbMi4yLDk5LDBdfQ=="));
+export const SPEC=JSON.parse(atob("eyJvciI6WzUsMS42LDQ0XSwiYW5naW8iOls2LjYsMS4zNSw1MF0sImN0IjpbNS4xLDEuNSwzOF0sIm1yaSI6WzUuOSwxLjYsNDRdLCJ4ciI6WzQuMSwxLjUsMjddLCJjaGVzdCI6WzMuNywxLjUsMThdLCJtYW1tbyI6WzIuOSwxLjUsMTVdLCJibWQiOlsyLjksMS43NSwxNV0sInVzIjpbMi41LDEuNywxNF0sImVuZG8iOlsyLjg1LDEuOSwyNF0sInJlc3VzIjpbMy44NSwxLjUsMzRdLCJ0cmVhdCI6WzIuNzUsMS43NSwxN10sImlzbyI6WzIuODUsMS45LDIyXSwiYmlydGgiOlszLjUsMS45LDI2XSwiZXhhbSI6WzIuNywxLjgsMTZdLCJkZXNrIjpbMi40LDEuOSwxOF0sInN0b3JlIjpbMiwxLjksMTVdLCJjdGwiOlsyLjIsMS45LDE0XSwid2MiOlsyLDEuOSwxNF0sImJheSI6WzMsMi4xLDM2XSwiZGlhbCI6WzQsMi4yLDkwXSwibGFiIjpbMy42LDEuOSw0Nl0sImd5bSI6WzQuNiwyLjIsMTEwXSwiY29vayI6WzMuNiwyLDUwXSwibnMiOlsyLjgsMi40LDMyXSwid2FpdCI6WzIuOCwzLDM0XSwiZ2FwIjpbMi4yLDk5LDBdLCJjbnQiOlsyLjIsOTksNDBdfQ=="));
 const T=.2,cl=(v,a,b)=>Math.min(b,Math.max(a,v));
 export const range=(k,h)=>{if(k==='gap')return[2.2,2.4,2.6];const[s,r,a]=SPEC[k],d=h-T;if(d<s-1e-6)return null;const lo=Math.max(s,d/r)+T,hi=d*r+T;return[lo,cl(a/h,lo,hi),hi]};
 export function fit(L,h,want,more){
@@ -27,6 +27,7 @@ export function furn(k,x,y,w,h,way=1){
  else if(k==='mammo')o.push(slab(cx,h/2-.6,1,1.2),slab(x+.6,.4,.6,1));
  else if(k==='endo')o.push(slab(cx,h/2-1.05,.8,2.1),slab(cx+1,h/2-.9,.55,.8),slab(x+.5,.4,.5,1.8));
  else if(k==='desk')row(Math.max(1,Math.floor(w/2.4)),a=>slab(a,.5,1.4,.7)+dot(a,far(1.55),.26)+(h>5?slab(a,h-2.6,1.4,.7)+dot(a,far(h-1.55-.95),.26):''));
+ else if(k==='cnt')o.push(box(cx-.8-(w-2.8)/2,way>0?y+h-.95:y+.25,w-2.8,.7),...Array.from({length:Math.max(2,Math.floor((w-2.8)/2))},(_,i,n=Math.max(2,Math.floor((w-2.8)/2)))=>dot(x+.6+(w-2.8)*(i+.5)/n,way>0?y+h-1.5:y+1.5,.27)));
  else if(k==='ctl')o.push(slab(cx,.4,w-.9,.6),dot(cx-.5,far(1.4),.26),dot(cx+.5,far(1.4),.26));
  else if(k==='store')row(Math.max(2,Math.floor(w/1.5)),a=>slab(a,.5,.5,h-1.8));
  else if(k==='lab')row(Math.max(1,Math.round(w/3)),a=>slab(a,.8,1.3,h-2.2));
@@ -54,6 +55,7 @@ const FAR={im1:[E(),['us','초음파']],os:[E(),['treat','처치실'],['xr','X�
  NEAR={ph:[W('투약 대기'),['desk','접수']],of:[W('접수·수납'),['desk','창구']],mr:[['desk','발급'],['desk','사무실']],re:[W(),['treat','치료실'],E()]};
 const RE=k=>({ph:[['desk','상담'],['store','약품']],of:[['desk','사무실']],mr:[['store','서고'],['desk','사무실']],re:[['treat','물리치료'],['gym','운동치료실']]})[k]||[E()];
 export function plan(id,w,h,at=.5){
+ if(id==='ad'){const a=h*.46,b=h-a-1.5,r=fit(w,b,[['desk','사무실'],['desk','상담']],[['desk','사무실']])||[],rooms=[{x:0,y:0,w,h:a,k:'cnt',n:'접수·수납',way:-1}],doors=[[.4,0,w-2.4]];let x=0;for(const q of r){rooms.push({x,y:h-b,w:q.w,h:b,k:q.k,n:q.n,way:-1});doors.push([x+.4,h-b,1]);x+=q.w}doors.push([w-1.6,a,1.1]);return{rooms,doors,way:[w-1.8,1.5]}}
  const rooms=[],doors=[],deep=h>17,prog=deep?PROG[id]||PROG.opd:[[(h-C)/2,NEAR[id]||[W(),['desk','접수']],NEAR[id]?RE(id):[E(),W()]],'|',[(h-C)/2,FAR[id]||[E()],RE(id)]];
  const nb=prog.filter(q=>q!=='|').length,room=prog.filter(q=>q!=='|').reduce((a,q)=>a+q[0],0),k=(h-C*(prog.length-nb))/room;
  const lay=mx=>{const out=[];let y=0,bad=0;prog.forEach((b,i)=>{if(b==='|'){y+=C;return}const d=b[0]*k,last=i===prog.length-1,cut=!last,down=prog[i+1]==='|'||(prog[i-1]!=='|'&&i>0&&prog[i+1]==='|'),seg=cut?[[0,mx],[mx+C,w-mx-C]]:[[0,w]];

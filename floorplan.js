@@ -1,4 +1,4 @@
-import {fit,stairs,SW,SL} from './rooms.js?v=6293ae53';
+import {fit,stairs,SW,SL} from './rooms.js?v=e257fd55';
 export const BAY=6.6,ST=[2.2,11],CO=[-8.2,2.2],BACK=-11,N=-31,S=31;
 const ER={x:1,n:1,t:'er'};export const cores=L=>L>=16?[ER,{x:3,n:3,t:'visit'},{x:7,n:2,t:'bed'},{x:11,n:3,t:'visit',dt:1}]:[ER,{x:3,n:3,t:'visit'},{x:7,n:2,t:'bed',dt:1,m:1}];
 const CL=7.6;export const cleanAt=floor=>floor.b.find(r=>r.d.type==='log')?.x0;
@@ -68,16 +68,18 @@ function dept(d,x0,w,side,opt={}){const U=opt.u||2.05;
   office:()=>{band(0,6,'i',[],[[6.6,'desk','사무실'],[3.3,'desk']]);band(8.6,4.2,'i',[[5,'shelf','의무기록'],[2.4,'gap']],[[5,'desk','회의실'],[4,'shelf']]);band(14.8,5.2,'o',[[6.6,'wait','접수·수납']],[[3.3,'desk'],[5,'desk','상담']])},
   it:()=>{band(0,6.2,'i',[[9,'shelf','서버실'],[3.6,'desk']],[[5,'shelf','장비']]);band(8.8,4.4,'i',[[6,'desk','운영실'],[2.4,'gap']],[[4,'shelf']]);band(15.6,4.4,'o',[[5,'desk','상담']],[[4,'desk']])},
   cafe:()=>{band(0,7,'i',[[8,'wait','식당']],[[6.6,'wait','편의점']]);band(9.6,10.4,'o',[[6.6,'wait','카페']],[[5,'shelf','매점']])},
-  food:()=>{const kw=5.4,cw=8,tb=(cx,cy)=>{fx.push(box(x0+cx-.65,Y(cy)-.65,1.3,1.3,'fx'));for(const[a,b]of[[-1.05,0],[1.05,0],[0,-1.05],[0,1.05]])fx.push(`<circle class="fx" cx="${f(x0+cx+a)}" cy="${f(Y(cy)+b)}" r=".27"/>`)},tx=(n,cx,cy)=>g.push(`<text class="rt" x="${f(x0+cx)}" y="${f(Y(cy))}">${n}</text>`);
+  food:()=>{const kw=5.4,cw=w<15?5.4:8,tb=(cx,cy)=>{fx.push(box(x0+cx-.65,Y(cy)-.65,1.3,1.3,'fx'));for(const[a,b]of[[-1.05,0],[1.05,0],[0,-1.05],[0,1.05]])fx.push(`<circle class="fx" cx="${f(x0+cx+a)}" cy="${f(Y(cy)+b)}" r=".27"/>`)},tx=(n,cx,cy)=>g.push(`<text class="rt" x="${f(x0+cx)}" y="${f(Y(cy))}">${n}</text>`);
    g.push(box(x0+kw,Y(0,11.6),w-kw,11.6,'wt'),box(x0+cw,Y(14,6),w-cw,6,'wt'));room(0,0,kw,11.6,'','cook','주방','i');dr.push(`<path class="gap" d="M${f(x0+kw)} ${f(Y(7.4,3))}v3"/>`);
    for(const cy of[1.9,6.6,9.9])for(let i=0,n=Math.floor((w-kw-.8)/3.1);i<n;i++){const a=kw+.4+(w-kw-.8)*(i+.5)/n;if(cy<9||a>w/2+label('편의시설',0,0,w,U).match(/width="([\d.]+)/)[1]/2+1.4)tb(a,cy)}tx('식당',kw+(w-kw)/2,4.25);
    room(0,14,cw,6,'','shelf','편의점','i');for(const t of[14,20])dr.push(`<path class="gap" d="M${f(x0+cw-3.2)} ${f(Y(t))}h2.4"/>`);
-   fx.push(box(x0+cw+.8,Y(15.2,3.6),.8,3.6,'fx'));for(let i=0;i<3;i++)tb(cw+4+i*3,18.2);tx('카페',cw+7,15.6)},
+   fx.push(box(x0+cw+.8,Y(15.2,3.6),.8,3.6,'fx'));for(let a=cw+3.6;a<=w-(w<15?3.2:1.4);a+=2.8)tb(a,18.2);tx('카페',(cw+1.6+w)/2,15.6)},
+  adm:()=>{dr.push(`<path class="dw" d="M${f(x0+w)} ${f(Y(6))}V${f(Y(0))}h${f(-w)}V${f(Y(20))}h${f(w)}V${f(Y(14.2))}M${f(x0)} ${f(Y(5.6))}h${f(w)}M${f(x0)} ${f(Y(14.6))}h${f(w)}"/>`);room(0,0,w,5.6,'i','desk','사무실','i');room(0,14.6,w,5.4,'i','desk','상담','i');g.push(box(x0,Y(5.6,9),w,9,'op1'));
+   fx.push(box(x0+w-.75,Y(6.2,7.8),.7,7.8,'fx'));for(const t of[7,8.7,10.4,12.1,13.4].slice(0,4)){fx.push(`<circle class="fx" cx="${f(x0+w-1.85)}" cy="${f(Y(t+.55))}" r=".27"/>`)}fx.push(box(x0+.3,Y(6.6,6.8),.6,6.8,'fx'));},
   lobby:()=>{const mid=w/2;fx.push(`<path class="ct" d="M${f(x0+mid-2.6)} ${f(Y(13.2))}h5.2"/><path class="ct" d="M${f(x0+mid-2.6)} ${f(Y(13.9))}h5.2"/>`);for(const s of[-1,1]){furn(x0+mid+s*w*.3-2,Y(6,4.2),4,4.2,'wait',1);fx.push(`<circle class="tr" cx="${f(x0+mid+s*w*.42)}" cy="${f(Y(16))}" r=".95"/>`)}
    g.push(box(x0+mid-3.4,Y(0,3.4),6.8,3.4,'op1'));dr.push(`<path class="gap2" d="M${f(x0+mid-2.4)} ${f(Y(3.4))}h4.8"/><path class="ent" d="M${f(x0+mid-2.4)} ${f(Y(3.4))}h4.8"/>`);
    g.push(`<text class="rt big" x="${f(x0+mid)}" y="${f(Y(11.4))}">로비</text>`)}
  };(R[t]||R.office)();
- if(!['lobby','food','void'].includes(t))dr.push(`<path class="dw" d="M${f(x0)} ${side<0?N:S-20}h${f(w)}v20h${f(-w)}z"/>`);
+ if(!['lobby','food','void','adm'].includes(t))dr.push(`<path class="dw" d="M${f(x0)} ${side<0?N:S-20}h${f(w)}v20h${f(-w)}z"/>`);
  const c=tone(d.kind),nm=t==='lobby'?'':label(d.name,x0+w/2,Y(10),w,U);
  const pb=nm&&nm.match(/x="([-\d.]+)" y="([-\d.]+)" width="([-\d.]+)" height="([-\d.]+)"/).slice(1).map(Number);if(pb)for(let i=0;i<g.length;i++){const m=g[i].match(/^<text class="rt" x="([-\d.]+)" y="([-\d.]+)">(.*)</);if(m&&Math.abs(m[2]-pb[1]-pb[3]/2)<pb[3]/2+.7&&Math.abs(m[1]-pb[0]-pb[2]/2)<pb[2]/2+m[3].length*.6)g[i]=''}
  return`<g class="dp ${opt.cls||''}" data-d="${d.id??''}" style="--f:${c[0]};--i:${c[1]}">${box(x0,side<0?N:S-20,w,20,'df')}${g.join('')}${fx.join('')}${dr.join('')}</g><g class="nmg ${opt.cls||''}" data-d="${d.id??''}" style="--i:${c[1]}">${nm}</g>`}
@@ -120,7 +122,7 @@ export function floorplan(L,floor,opt={}){
  const lk=lanes(floor),pair=floor.b.slice(1).map((r,i)=>[r.x0*BAY,floor.b[i].d.type,r.d.type]),hot=t=>['er','trauma','scan','iso'].includes(t),vd=(x,y,h)=>`<path class="gap2" d="M${f(x)} ${f(y-h/2)}v${h}"/><path class="dr" d="M${f(x)} ${f(y-h/2)}h${h/2}A${h/2} ${h/2} 0 0 1 ${f(x)} ${f(y)}M${f(x)} ${f(y+h/2)}h${h/2}A${h/2} ${h/2} 0 0 0 ${f(x)} ${f(y)}"/>`;
  for(const[x,a,b]of pair){if(!opt.up||cx!==undefined)o.push(vd(x,lk.cl,1.4));if(!opt.up&&hot(a)&&hot(b))o.push(vd(x,lk.pt,1.8))}
  if(cx!==undefined)o.push(`<g class="co">${lift(cx*BAY,N,3.3,3.4)}${box(cx*BAY,N+3.4,3.3,3,'hl')}${box(cx*BAY+3.3,N,3.3,6.4,'rm')}${[.7,1.9].map(v=>box(cx*BAY+3.3+v,N+.6,.6,2.4,'fx')).join('')}<path class="ld" d="M${f(cx*BAY+.8)} ${f(N+3.4)}h1.7"/>${gap(cx*BAY+.7,N+6.4,1.9)}${gap(cx*BAY+3.3,N+4,1.4,1)}${gap(cx*BAY+4.2,N+6.4,1.4)}<text class="ct1 k-cl" x="${f(cx*BAY+4.95)}" y="${f(N+4)}">청결</text><text class="ct1 k-cl" x="${f(cx*BAY+4.95)}" y="${f(N+5.3)}">물품</text>${box(cx*BAY,N,6.6,6.4,'cw2')}</g>`);
- let en='',lf='';const two=(a,y,w,v)=>{const q=w/2,z=v>0?0:1;lf+=`M${f(a)} ${f(y)}v${f(v*q)}A${q} ${q} 0 0 ${z} ${f(a+q)} ${f(y)}M${f(a+w)} ${f(y)}v${f(v*q)}A${q} ${q} 0 0 ${1-z} ${f(a+q)} ${f(y)}`};for(const r of floor.b){if(r.d.type==='iso')continue;const c=(r.x0+r.n/2)*BAY;en+=`M${f(c-1)} ${BACK}h2`;two(c-1,BACK,2,-1)}for(const r of floor.f)if(r.d.type==='food'){const a=r.x0*BAY,b=a+r.n*BAY;en+=`M${f(a+9)} ${ST[1]}H${f(b)}M${f(b)} ${ST[1]+.5}V${S-.6}`}else if(r.d.type!=='lobby'){const c=(r.x0+r.n/2)*BAY;en+=`M${f(c-1.2)} ${ST[1]}h2.4`;r.d.type!=='void'&&two(c-1.2,ST[1],2.4,1)}else en+=`M${f(r.x0*BAY+.6)} ${ST[1]}h${f(r.n*BAY-1.2)}`;o.push(`<path class="gap2" d="${en}"/><path class="dr" d="${lf}"/>`);
+ let en='',lf='';const two=(a,y,w,v)=>{const q=w/2,z=v>0?0:1;lf+=`M${f(a)} ${f(y)}v${f(v*q)}A${q} ${q} 0 0 ${z} ${f(a+q)} ${f(y)}M${f(a+w)} ${f(y)}v${f(v*q)}A${q} ${q} 0 0 ${1-z} ${f(a+q)} ${f(y)}`};for(const r of floor.b){if(r.d.type==='iso')continue;const c=(r.x0+r.n/2)*BAY;en+=`M${f(c-1)} ${BACK}h2`;two(c-1,BACK,2,-1)}for(const r of floor.f)if(r.d.type==='food'){const a=r.x0*BAY,b=a+r.n*BAY;en+=`M${f(a+(b-a<15?6.2:9))} ${ST[1]}H${f(b-.4)}`}else if(r.d.type==='adm')continue;else if(r.d.type!=='lobby'){const c=(r.x0+r.n/2)*BAY;en+=`M${f(c-1.2)} ${ST[1]}h2.4`;r.d.type!=='void'&&two(c-1.2,ST[1],2.4,1)}else en+=`M${f(r.x0*BAY+.6)} ${ST[1]}h${f(r.n*BAY-1.2)}`;o.push(`<path class="gap2" d="${en}"/><path class="dr" d="${lf}"/>`);
  o.push(...C.map(core));
  for(const x of[0,W-SW])o.push(`<g class="co">${box(x,CO[0],SW,CO[1]-CO[0]-SL,'sh')}${stairs(x,ST[0]-SL)}</g>`);
  o.push(shell(L),cols(L));
@@ -141,7 +143,7 @@ export function flows(L,floor,{up=false,clean=cleanAt(floor)}={}){
  const er=type('er'),im=type('scan');if(er){const x=mid(er)+dx.er,y=N+7.5;go('er',[[-.5,y],[6.3,y],[6.3,N+4.4]]);go('er',[[6.3,y],[x,y],[x,lane.er],[em,lane.er],[em,-3.4]]);if(im)go('er',[[x,y],[x,lk.pt],[mid(im)-3,lk.pt]]);const iz=type('iso');if(iz&&im){const a=iz.x0*BAY+1.3;go('er',[[a,N-4],[a,lk.pt],[mid(im)+3,lk.pt]])}}
  else if(up)into('er',[[em,-3.4],[em,lane.er]],back.filter(r=>['endo','scan','chair'].includes(r.d.type)));
  const lb=floor.f.find(r=>r.d.type==='lobby');let st=[[vis,-1.6],[vis,Q]];if(lb){const c=mid(lb);st=[[c,S+4],[c,S-7],[c+4.2,S-7],[c+4.2,Q]];go('pt',[...st,[vis,Q],[vis,-1.6]])}
- for(const r of floor.f)if(r.d.type==='food'){const c=mid(lb);go('pt',[[c,S-7],[c-4.2,S-7],[c-4.2,S-12.8],[(r.x0+r.n)*BAY-4,S-12.8]])}else if(!['lobby','void'].includes(r.d.type)&&!(r.d.extra&&r.d.type==='office'))go('pt',[...st,[mid(r)+dx.pt,Q],[mid(r)+dx.pt,yf]]);
+ for(const r of floor.f)if(r.d.type==='food'){const c=mid(lb);go('pt',[...st,[(r.x0+r.n)*BAY-1.6,Q],[(r.x0+r.n)*BAY-1.6,yf-1]])}else if(r.d.type==='adm'){const c=mid(lb);go('pt',[[c,S-7],[c-4.2,S-7],[c-4.2,S-12.8],[(r.x0+r.n)*BAY+.9,S-12.8]])}else if(!['lobby','void'].includes(r.d.type)&&!(r.d.extra&&r.d.type==='office'))go('pt',[...st,[mid(r)+dx.pt,Q],[mid(r)+dx.pt,yf]]);
  for(const r of back.filter(care)){const x=mid(r)+dx.pt,p=near(x)+.5;go('pt',[...st,[p,Q],[p,lane.pt],[x,lane.pt],[x,yb]])}
  const s0=up?[[bed+.8,-4.6],[bed+.8,lane.st]]:[[-3,lane.st]];into('st',s0,back.filter(r=>r.d.type!=='iso'));{const z=type('iso'),m=type('scan');if(z&&m)go('st',[...s0,[mid(m),lane.st],[mid(m),lk.pt+.5],[mid(z),lk.pt+.5]])}
  for(const r of floor.f)if(!['lobby','void','cafe','food'].includes(r.d.type)){const x=mid(r)+dx.st+.6,p=near(x)-.5;go('st',[...s0,[p,lane.st],[p,2.9],[x,2.9],[x,yf]])}

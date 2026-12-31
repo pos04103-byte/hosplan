@@ -1,8 +1,8 @@
 import * as T from 'three';
-import * as Z from './real.js?v=6293ae53';
-import {plan,DEPTS,BAY,PRE} from './plan.js?v=6293ae53';
-import {cores,courts as yards} from './floorplan.js?v=6293ae53';
-import {letters} from './sign.js?v=6293ae53';
+import * as Z from './real.js?v=e257fd55';
+import {plan,DEPTS,BAY,PRE} from './plan.js?v=e257fd55';
+import {cores,courts as yards} from './floorplan.js?v=e257fd55';
+import {letters} from './sign.js?v=e257fd55';
 export {DEPTS};
 export const HUE={care:'#4ea3fe',test:'#1f7fd6',op:'#324679',help:'#a9cdf3',ward:'#ffffff',lobby:'#ffffff'};
 const X0=-52.8,D=20,ZR=21,H=5,WH=4,W='#ffffff',GAP=21,WD=27.6,WZ=-3;
@@ -45,7 +45,7 @@ export function createHospital(canvas,{small=false,still=false}={}){
   }};
  const BIG={office:3.3,er:3.3,op:6.6,scan:6.6,exam:3.3,lab:6.6,shelf:6.6,chair:6.6,gym:6.6,bed4:6.6,wait:6.6};
  function interior(w,type,hue,f){
-  type={trauma:'er',iso:'er',log:'shelf',it:'shelf',cafe:'wait',food:'wait'}[type]||type;const B=new Bag,O=new Bag,c=W,fl=tint(hue,.12),co=tint(hue,.72),t=.17,h=1.7;let g=1;const Z=z=>z*f;
+  type={trauma:'er',iso:'er',log:'shelf',it:'shelf',cafe:'wait',food:'wait',adm:'office'}[type]||type;const B=new Bag,O=new Bag,c=W,fl=tint(hue,.12),co=tint(hue,.72),t=.17,h=1.7;let g=1;const Z=z=>z*f;
   B.b(0,-.35,0,w,.35,D,SOFT);B.b(0,0,0,w-.1,.04,D-.1,co);
   if(type==='lobby'){B.b(0,.04,Z(3),w-1,.03,12,tint(hue,.66));B.b(0,0,Z(-3),5,1.05,1,W,1);for(let i=0;i<4;i++)B.b(-w/2+2.6+i*(w-5.2)/3,0,Z(4),1.9,.5,1.9,c,2).b(-w/2+2.6+i*(w-5.2)/3,0,Z(7.6),1.2,.9,1.2,'#5fb37a',2);return{B,O}}
   const band=(z0,z1,rw,kind,door)=>{const d=Math.abs(z1-z0),zc=(z0+z1)/2,n=Math.max(1,Math.round(w/rw)),u=w/n;
