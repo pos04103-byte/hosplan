@@ -1,4 +1,4 @@
-import {fit,stairs,SW,SL} from './rooms.js?v=dec66378';
+import {fit,stairs,SW,SL} from './rooms.js?v=fad507e0';
 export const BAY=6.6,ST=[2.2,11],CO=[-8.2,2.2],BACK=-11,N=-31,S=31;
 const ER={x:1,n:1,t:'er'};export const cores=L=>L>=16?[ER,{x:3,n:3,t:'visit'},{x:7,n:2,t:'bed'},{x:11,n:3,t:'visit',dt:1}]:[ER,{x:3,n:3,t:'visit'},{x:7,n:2,t:'bed',dt:1,m:1}];
 const CL=7.6;export const cleanAt=floor=>floor.b.find(r=>r.d.type==='log')?.x0;
@@ -84,7 +84,8 @@ function dept(d,x0,w,side,opt={}){const U=opt.u||2.05;
    g.push(`<text class="rt big" x="${f(x0+mid)}" y="${f(Y(11.4))}">로비</text>`)}
  };(R[t]||R.office)();
  if(!['lobby','food','void','adm'].includes(t))dr.push(`<path class="dw" d="M${f(x0)} ${side<0?N:S-20}h${f(w)}v20h${f(-w)}z"/>`);
- const c=tone(d.kind),nm=t==='lobby'?'':label(d.name,x0+w/2,Y(10),w,U);
+ const slim=U>3&&(t==='adm'||t==='food');
+ const c=tone(d.kind),nm=t==='lobby'?'':label(d.name,slim&&t==='food'?Math.max(x0+w/2,d.name.length*U*.46+.9):x0+w/2,Y(slim?t==='adm'?4.6:14.6:10),w,U);
  const pb=nm&&nm.match(/x="([-\d.]+)" y="([-\d.]+)" width="([-\d.]+)" height="([-\d.]+)"/).slice(1).map(Number);if(pb)for(let i=0;i<g.length;i++){const m=g[i].match(/^<text class="rt" x="([-\d.]+)" y="([-\d.]+)">(.*)</);if(m&&Math.abs(m[2]-pb[1]-pb[3]/2)<pb[3]/2+.7&&Math.abs(m[1]-pb[0]-pb[2]/2)<pb[2]/2+m[3].length*.6)g[i]=''}
  return`<g class="dp ${opt.cls||''}" data-d="${d.id??''}" style="--f:${c[0]};--i:${c[1]}">${box(x0,side<0?N:S-20,w,20,'df')}${g.join('')}${fx.join('')}${dr.join('')}</g><g class="nmg ${opt.cls||''}" data-d="${d.id??''}" style="--i:${c[1]}">${nm}</g>`}
 export function label(n,x,y,w,u=2.05){const lh=u*1.22,wide=n.length*u*.92+1.6,two=wide>w-.6&&n.length>4,cut=n.includes(' ')?n.indexOf(' '):n.includes('·')?n.indexOf('·')+1:Math.ceil(n.length/2),l=two?[n.slice(0,cut),n.slice(cut).trim()]:[n],ww=Math.max(...l.map(s=>s.length))*u*.92+1.4,hh=l.length*lh+u*.34;

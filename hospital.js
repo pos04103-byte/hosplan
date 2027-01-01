@@ -1,8 +1,8 @@
 import * as T from 'three';
-import * as Z from './real.js?v=dec66378';
-import {plan,DEPTS,BAY,PRE} from './plan.js?v=dec66378';
-import {cores,courts as yards} from './floorplan.js?v=dec66378';
-import {letters} from './sign.js?v=dec66378';
+import * as Z from './real.js?v=fad507e0';
+import {plan,DEPTS,BAY,PRE} from './plan.js?v=fad507e0';
+import {cores,courts as yards} from './floorplan.js?v=fad507e0';
+import {letters} from './sign.js?v=fad507e0';
 export {DEPTS};
 export const HUE={care:'#4ea3fe',test:'#1f7fd6',op:'#324679',help:'#a9cdf3',ward:'#ffffff',lobby:'#ffffff'};
 const X0=-52.8,D=20,ZR=21,H=5,WH=4,W='#ffffff',GAP=21,WD=27.6,WZ=-3;
