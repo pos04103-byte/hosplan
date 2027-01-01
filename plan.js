@@ -3,7 +3,7 @@ const RAW=[
  ['응급부','care',0,'b',5,'er',1],['영상의학과','test',0,'b',5,'scan',1],['약제부','help',0,'f',3,'shelf',1],['외래진료부','care',0,'f',7,'exam',1],
  ['건강검진부','care',1,'b',4,'exam'],['내시경부','care',1,'b',3,'exam'],['진단검사의학과','test',1,'b',4,'lab',1],['재활치료부','care',1,'f',4,'gym'],['인공신장부','care',1,'f',4,'chair'],
  ['수술부','op',2,'b',6,'op',1],['중환자부','op',2,'b',5,'er',1],['혈관조영·중재시술부','op',2,'f',3,'scan'],['분만·신생아부','op',2,'f',4,'exam'],['병리과','test',2,'f',3,'lab'],['혈액은행','test',2,'f',2,'shelf'],
- ['외상센터','op',0,'b',3,'trauma'],['감염병센터','care',0,'b',3,'iso'],['급식부','help',0,'b',3,'log',1]];
+ ['외상센터','op',0,'b',3,'trauma'],['감염병센터','care',0,'b',3,'iso'],['급식부','help',-1,'f',3,'cook',1],['하역·물류','help',0,'b',3,'log',1]];
 export const DEPTS=RAW.map((d,i)=>({id:i,name:d[0],kind:d[1],lv:d[2],row:d[3],w:d[4],type:d[5],must:!!d[6]}));
 export const MUST=new Set(DEPTS.filter(d=>d.must).map(d=>d.id));
 export const BEDS=[160,200,240,320,400,480],LENS=[10,12,14,16],BAY=6.6;
@@ -18,7 +18,7 @@ function fill(list,L,spare,x0=0){
  let x=x0;return out.map(r=>{const q={...r,x0:x};x+=r.n;return q})}
 export function plan(on,beds){
  on=new Set([...on,...MUST]);const two=beds>240,wf=beds/(two?80:40),pick=l=>DEPTS.filter(d=>d.lv===l&&on.has(d.id)),LOBBY=extra('lobby','로비',3,'lobby');
- const back=[3,18,4,19,20].filter(i=>on.has(i)).map(i=>DEPTS[i]);
+ const back=[3,18,4,19,21].filter(i=>on.has(i)).map(i=>DEPTS[i]);
  const F=[{lv:0,b:back,f:[]}];
  for(const l of[1,2]){const a=pick(l);F.push({lv:l,b:a.filter(d=>d.row==='b'),f:a.filter(d=>d.row==='f'),all:a})}
  const need=Math.max(two?16:10,sum(back)*.9,6+DEPTS[6].w*.55,...F.slice(1).map(q=>Math.max(sum(q.b),sum(q.f))*.9));

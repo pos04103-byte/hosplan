@@ -1,4 +1,4 @@
-import {art,stairs,cab,SW,SL} from './rooms.js?v=e257fd55';
+import {art,stairs,cab,SW,SL} from './rooms.js?v=dec66378';
 const VW=144,VH=102,B1=27,B2=36,$=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',f=v=>+v.toFixed(2),rect=(x,y,w,h,c)=>`<rect class="${c}" x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}"/>`;
 const D={er:['응급부','#ffb3a0','#ffd9cf'],im:['영상의학과','#b4c4f5','#dbe3fb'],lab:['진단검사의학과','#d3c3ec','#e9dff6'],en:['내시경부','#c3b4e6','#e2d8f4'],opd1:['외래진료부 1','#a5dece','#d2efe6'],opd2:['외래진료부 2','#93d3c0','#c8ebe0'],ph:['약제부','#f5d792','#fbecc8'],ad:['원무부','#cfd6dd','#e6eaee']};
 const SET=[
